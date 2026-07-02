@@ -1,0 +1,25 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+football-data/.venv/
+football-data/_soccerdata_runtime/
+
+# Local data and generated exports
+football-data/fbref/
+football-data/whoscored/cache/
+football-data/whoscored/manual_matches/
+football-data/whoscored/manual_matches.zip
+football-data/whoscored/combined/*.csv
+football-data/whoscored/combined/*.parquet
+football-data/whoscored/analysis/*.csv
+football-data/whoscored/analysis/*.parquet
+football-data/whoscored/analysis/charts/
+football-data/scripts/__pycache__/
+data_transfer/
+data_transfer.zip
+downloaded_files/
+
+# Runtime output
+.streamlit/secrets.toml
+exports/
