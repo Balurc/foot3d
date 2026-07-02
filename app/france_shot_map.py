@@ -1,17 +1,25 @@
 from __future__ import annotations
 
+import os
 from io import BytesIO
 from pathlib import Path
 
+os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/matplotlib-cache")
+
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from matplotlib.patches import Arc, Rectangle
+from mplsoccer import VerticalPitch
+from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "football-data" / "whoscored" / "combined"
+APP_ICON = ROOT / "app" / "assets" / "world-cup-ball-icon.jpeg"
 TEAM_NAME = "France"
 
 BACKGROUND = "#151515"
@@ -23,12 +31,39 @@ LINE = "#DCD6CA"
 RED = "#D3132A"
 GOLD = "#D7B56D"
 
+NAV_ITEMS = [
+    "Shot Map",
+    "Chance Creation",
+    "Pass Map",
+    "Pass Progression",
+    "Press / Defensive Map",
+    "Territory / Field Tilt",
+    "Set Pieces",
+    "Player Explorer",
+    "Match Centre",
+    "Tactical Fingerprint",
+]
+
+DEFAULT_FILTERS = {
+    "stage_filter": "All",
+    "match_filter": "All matches",
+    "player_filter": "All players",
+    "outcome_filter": "All shots",
+    "minute_filter": (0, 120),
+}
+
+
+def page_icon() -> Image.Image | None:
+    if not APP_ICON.exists():
+        return None
+    return Image.open(APP_ICON)
+
 
 st.set_page_config(
     page_title="World Cup 2026 Shot Map",
-    page_icon="⚽",
+    page_icon=page_icon(),
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 
@@ -52,9 +87,14 @@ def inject_css() -> None:
             color: var(--ink);
         }}
 
-        [data-testid="stSidebar"] {{
-            background: #101010;
-            border-right: 1px solid var(--line);
+        [data-testid="stHeader"] {{
+            display: none;
+        }}
+
+        [data-testid="stSidebar"],
+        [data-testid="stSidebarCollapsedControl"],
+        button[data-testid="stBaseButton-headerNoPadding"] {{
+            display: none;
         }}
 
         [data-testid="stToolbar"], [data-testid="stDecoration"] {{
@@ -65,25 +105,39 @@ def inject_css() -> None:
             display: none;
         }}
 
-        [data-testid="stSidebar"] * {{
-            color: var(--ink);
+        .block-container {{
+            padding-top: 1.1rem;
+            padding-bottom: 2rem;
+            max-width: 1480px;
         }}
 
-        [data-testid="stSidebar"] [role="radiogroup"] label {{
-            border-radius: 6px;
-            padding: .45rem .55rem;
+        .nav-panel {{
+            min-height: calc(100vh - 2.2rem);
+            background: #101010;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 1rem;
+        }}
+
+        .nav-title {{
+            font-size: 1rem;
+            font-weight: 850;
             margin-bottom: .25rem;
         }}
 
-        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{
-            background: rgba(211, 19, 42, .18);
-            border: 1px solid rgba(211, 19, 42, .45);
+        .nav-caption {{
+            color: var(--muted);
+            font-size: .82rem;
+            margin-bottom: 1rem;
         }}
 
-        .block-container {{
-            padding-top: 1.3rem;
-            padding-bottom: 2rem;
-            max-width: 1480px;
+        .nav-footnote {{
+            color: var(--muted);
+            font-size: .8rem;
+            line-height: 1.35;
+            margin-top: 1.2rem;
+            border-top: 1px solid var(--line);
+            padding-top: 1rem;
         }}
 
         .app-kicker {{
@@ -147,11 +201,29 @@ def inject_css() -> None:
             margin: 1.25rem 0 .5rem;
         }}
 
-        .stSelectbox label, .stMultiSelect label, .stSlider label, .stRadio label {{
+        .stSelectbox label, .stMultiSelect label, .stSlider label, .stRadio > label {{
             color: var(--muted) !important;
             font-size: .75rem !important;
             letter-spacing: .08em;
             text-transform: uppercase;
+        }}
+
+        [data-testid="stRadio"] [role="radiogroup"] label {{
+            border-radius: 6px;
+            padding: .35rem .45rem;
+            margin-bottom: .18rem;
+        }}
+
+        [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {{
+            background: rgba(211, 19, 42, .18);
+            border: 1px solid rgba(211, 19, 42, .45);
+        }}
+
+        [data-testid="stRadio"] [role="radiogroup"] label p {{
+            color: var(--ink) !important;
+            font-size: .78rem !important;
+            font-weight: 750 !important;
+            letter-spacing: .06em;
         }}
 
         [data-testid="stMetric"] {{
@@ -272,82 +344,77 @@ def france_shots(events: pd.DataFrame, qualifiers: pd.DataFrame, matches: pd.Dat
     return shots.sort_values(["match_id", "expandedMinute", "second", "player_name"]).reset_index(drop=True)
 
 
-def draw_pitch(ax: plt.Axes) -> None:
-    ax.set_facecolor(BACKGROUND)
-    ax.set_xlim(0, 100)
-    ax.set_ylim(50, 101.5)
-    ax.axis("off")
+def shot_map_png(shots: pd.DataFrame) -> bytes:
+    pitch = VerticalPitch(
+        pitch_type="opta",
+        half=True,
+        pitch_color=BACKGROUND,
+        line_color=LINE,
+        linewidth=2.0,
+        spot_scale=0.004,
+        goal_type="line",
+    )
+    fig = plt.figure(figsize=(10.4, 11.4), facecolor=BACKGROUND)
+    ax_pitch = fig.add_axes([0.06, 0.05, 0.72, 0.91])
+    ax_legend = fig.add_axes([0.80, 0.63, 0.17, 0.24])
 
-    lw = 1.8
-    ax.add_patch(Rectangle((0, 50), 100, 50, fill=False, edgecolor=LINE, linewidth=lw))
-    ax.plot([0, 100], [50, 50], color=LINE, linewidth=lw)
+    pitch.draw(ax=ax_pitch)
+    ax_pitch.set_facecolor(BACKGROUND)
 
-    ax.add_patch(Rectangle((21.1, 83), 57.8, 17, fill=False, edgecolor=LINE, linewidth=lw))
-    ax.add_patch(Rectangle((36.8, 94.2), 26.4, 5.8, fill=False, edgecolor=LINE, linewidth=lw))
-    ax.plot([44, 56], [100.4, 100.4], color=LINE, linewidth=3.0, solid_capstyle="round")
-    ax.scatter([50], [88.5], s=15, color=LINE, zorder=3)
-    ax.add_patch(Arc((50, 88.5), 22.5, 22.5, angle=0, theta1=205, theta2=335, color=LINE, linewidth=lw))
-    ax.add_patch(Arc((50, 50), 26, 26, angle=0, theta1=0, theta2=180, color=LINE, linewidth=lw))
-
-
-def shot_map_png(shots: pd.DataFrame, title: str, subtitle: str) -> bytes:
-    fig = plt.figure(figsize=(12.6, 6.9), facecolor=BACKGROUND)
-    ax_pitch = fig.add_axes([0.015, 0.04, 0.97, 0.92])
-
-    draw_pitch(ax_pitch)
+    avg_distance = "n/a" if shots.empty else f"{shots['shot_distance_yds'].mean():.1f} yards"
     ax_pitch.text(
-        0.025,
-        0.96,
-        title,
+        0.04,
+        0.895,
+        "Average distance",
+        transform=ax_pitch.transAxes,
+        color=MUTED,
+        fontsize=11,
+        fontweight=800,
+        ha="left",
+        va="top",
+    )
+    ax_pitch.text(
+        0.04,
+        0.845,
+        avg_distance,
         transform=ax_pitch.transAxes,
         color=INK,
-        fontsize=25,
+        fontsize=24,
         fontweight=900,
         ha="left",
         va="top",
     )
-    ax_pitch.text(
-        0.025,
-        0.905,
-        subtitle,
-        transform=ax_pitch.transAxes,
-        color=MUTED,
-        fontsize=10.5,
-        ha="left",
-        va="top",
-    )
 
-    if len(shots):
-        sizes = np.where(shots["BigChance"].eq(1), 270, 105)
-        edge_colors = np.where(shots["BigChance"].eq(1), GOLD, "#E6E1D8")
-        face_colors = np.where(shots["is_goal"], RED, BACKGROUND)
-        ax_pitch.scatter(
-            shots["y"],
-            shots["x"],
+    plot_shots = shots.dropna(subset=["x", "y"]).copy()
+    if len(plot_shots):
+        sizes = np.where(plot_shots["BigChance"].eq(1), 360, 150)
+        edge_colors = np.where(plot_shots["BigChance"].eq(1), GOLD, "#E6E1D8")
+        face_colors = np.where(plot_shots["is_goal"], RED, BACKGROUND)
+        pitch.scatter(
+            plot_shots["x"],
+            plot_shots["y"],
+            ax=ax_pitch,
             s=sizes,
             facecolors=face_colors,
             edgecolors=edge_colors,
-            linewidths=np.where(shots["is_goal"], 1.4, 1.2),
-            alpha=0.92,
+            linewidths=np.where(plot_shots["is_goal"], 1.8, 1.45),
+            alpha=0.94,
             zorder=5,
         )
 
-    legend_y = 0.91
-    ax_pitch.scatter([0.765], [legend_y], transform=ax_pitch.transAxes, s=105, facecolors=BACKGROUND, edgecolors="#E6E1D8", linewidths=1.2, clip_on=False)
-    ax_pitch.text(0.79, legend_y, "Shot", transform=ax_pitch.transAxes, color=INK, fontsize=10.5, va="center")
-    ax_pitch.scatter([0.765], [legend_y - 0.065], transform=ax_pitch.transAxes, s=270, facecolors=BACKGROUND, edgecolors=GOLD, linewidths=1.4, clip_on=False)
-    ax_pitch.text(0.79, legend_y - 0.065, "Big chance", transform=ax_pitch.transAxes, color=INK, fontsize=10.5, va="center")
-    ax_pitch.scatter([0.765], [legend_y - 0.13], transform=ax_pitch.transAxes, s=145, facecolors=RED, edgecolors=GOLD, linewidths=1.2, clip_on=False)
-    ax_pitch.text(0.79, legend_y - 0.13, "Goal", transform=ax_pitch.transAxes, color=INK, fontsize=10.5, va="center")
-
-    if len(shots):
-        ax_pitch.text(0.025, 0.075, "AVG DISTANCE", transform=ax_pitch.transAxes, color=MUTED, fontsize=8.8, fontweight=800)
-        ax_pitch.text(0.025, 0.025, f"{shots['shot_distance_yds'].mean():.1f} yds", transform=ax_pitch.transAxes, color=INK, fontsize=18, fontweight=900)
-        ax_pitch.text(0.18, 0.075, "SHOTS", transform=ax_pitch.transAxes, color=MUTED, fontsize=8.8, fontweight=800)
-        ax_pitch.text(0.18, 0.025, f"{len(shots):,}", transform=ax_pitch.transAxes, color=RED, fontsize=20, fontweight=900)
+    ax_legend.set_facecolor(BACKGROUND)
+    ax_legend.set_xlim(0, 1)
+    ax_legend.set_ylim(0, 1)
+    ax_legend.axis("off")
+    ax_legend.scatter([0.16], [0.78], s=150, facecolors=BACKGROUND, edgecolors="#E6E1D8", linewidths=1.45)
+    ax_legend.text(0.34, 0.78, "Shot", color=INK, fontsize=13, va="center")
+    ax_legend.scatter([0.16], [0.52], s=360, facecolors=BACKGROUND, edgecolors=GOLD, linewidths=1.7)
+    ax_legend.text(0.34, 0.52, "Big chance", color=INK, fontsize=13, va="center")
+    ax_legend.scatter([0.16], [0.26], s=190, facecolors=RED, edgecolors=GOLD, linewidths=1.5)
+    ax_legend.text(0.34, 0.26, "Goal", color=INK, fontsize=13, va="center")
 
     buffer = BytesIO()
-    fig.savefig(buffer, format="png", dpi=190, facecolor=fig.get_facecolor(), bbox_inches="tight", pad_inches=0.12)
+    fig.savefig(buffer, format="png", dpi=220, facecolor=fig.get_facecolor(), bbox_inches="tight", pad_inches=0.15)
     plt.close(fig)
     buffer.seek(0)
     return buffer.getvalue()
@@ -365,21 +432,48 @@ def metric_rail(metrics: list[tuple[str, str | int | float, bool]]) -> None:
     st.markdown(html, unsafe_allow_html=True)
 
 
+def initialise_state() -> None:
+    st.session_state.setdefault("selected_nav", "Shot Map")
+    st.session_state.setdefault("show_navigation", True)
+    for key, value in DEFAULT_FILTERS.items():
+        st.session_state.setdefault(key, value)
+
+
+def reset_filters() -> None:
+    for key, value in DEFAULT_FILTERS.items():
+        st.session_state[key] = value
+
+
 def filter_shots(shots: pd.DataFrame) -> pd.DataFrame:
+    reset_col, spacer_col = st.columns([1.0, 4.8])
+    with reset_col:
+        st.button("Reset filters", on_click=reset_filters, width="stretch")
+    with spacer_col:
+        st.empty()
+
     cols = st.columns([1.0, 1.3, 1.3, 1.4, 1.1])
     with cols[0]:
         country = st.selectbox("Country", [TEAM_NAME], disabled=True)
     with cols[1]:
-        stage = st.selectbox("Stage", ["All", "Group", "Knockout"])
+        stage = st.selectbox("Stage", ["All", "Group", "Knockout"], key="stage_filter")
     with cols[2]:
         match_options = ["All matches", *shots["match_label"].dropna().drop_duplicates().tolist()]
-        match_label = st.selectbox("Match", match_options)
+        if st.session_state.match_filter not in match_options:
+            st.session_state.match_filter = "All matches"
+        match_label = st.selectbox("Match", match_options, key="match_filter")
     with cols[3]:
         player_options = ["All players", *sorted(shots["player_name"].dropna().unique().tolist())]
-        player = st.selectbox("Player", player_options)
+        if st.session_state.player_filter not in player_options:
+            st.session_state.player_filter = "All players"
+        player = st.selectbox("Player", player_options, key="player_filter")
     with cols[4]:
-        outcome = st.selectbox("Outcome", ["All shots", "Goals", "Non-goals", "Big chances"])
-    minute_range = st.slider("Minute range", 0, int(max(120, shots["expandedMinute"].max() if len(shots) else 120)), (0, 120))
+        outcome = st.selectbox("Outcome", ["All shots", "Goals", "Non-goals", "Big chances"], key="outcome_filter")
+    minute_range = st.slider(
+        "Minute range",
+        0,
+        int(max(120, shots["expandedMinute"].max() if len(shots) else 120)),
+        key="minute_filter",
+    )
 
     filtered = shots.copy()
     if stage != "All":
@@ -407,20 +501,17 @@ def render_shot_map_page(shots: pd.DataFrame) -> None:
     )
 
     filtered = filter_shots(shots)
-    title = "France / Shot Map"
-    selected_matches = filtered["match_id"].nunique() if len(filtered) else 0
-    subtitle = f"{len(filtered):,} selected shots / {selected_matches} selected France matches"
-    image_bytes = shot_map_png(filtered, title, subtitle)
+    image_bytes = shot_map_png(filtered)
 
     main_col, metric_col = st.columns([4.2, 1.15], gap="large")
     with main_col:
-        st.image(image_bytes, use_container_width=True)
+        st.image(image_bytes, width="stretch")
         st.download_button(
             "Download shot map PNG",
             data=image_bytes,
             file_name="france-shot-map-world-cup-2026.png",
             mime="image/png",
-            use_container_width=True,
+            width="stretch",
         )
 
     with metric_col:
@@ -463,35 +554,29 @@ def render_shot_map_page(shots: pd.DataFrame) -> None:
         }
     )
     table["Distance (yds)"] = table["Distance (yds)"].round(1)
-    st.dataframe(table, use_container_width=True, hide_index=True)
+    st.dataframe(table, width="stretch", hide_index=True)
 
 
-def render_sidebar() -> str:
-    st.sidebar.markdown("### World Cup Lab")
-    st.sidebar.caption("Interactive football analytics")
-    nav_items = [
-        "Shot Map",
-        "Chance Creation",
-        "Pass Map",
-        "Pass Progression",
-        "Press / Defensive Map",
-        "Territory / Field Tilt",
-        "Set Pieces",
-        "Player Explorer",
-        "Match Centre",
-        "Tactical Fingerprint",
-    ]
-    selected = st.sidebar.radio("Analysis", nav_items, index=0, label_visibility="collapsed")
-    st.sidebar.markdown("---")
-    st.sidebar.caption("POC scope: France only. Next step: all countries and player highlighting.")
+def render_navigation() -> str:
+    st.markdown('<div class="nav-title">World Cup Lab</div>', unsafe_allow_html=True)
+    st.markdown('<div class="nav-caption">Interactive football analytics</div>', unsafe_allow_html=True)
+    st.toggle("Show navigation", key="show_navigation")
+    selected = st.radio(
+        "Analysis",
+        NAV_ITEMS,
+        key="selected_nav",
+        label_visibility="collapsed",
+    )
+    st.markdown(
+        '<div class="nav-footnote">POC scope: France only. Next step: all countries and player highlighting.</div>',
+        unsafe_allow_html=True,
+    )
     return selected
 
 
-def main() -> None:
-    inject_css()
-    events, qualifiers, matches = load_data()
-    shots = france_shots(events, qualifiers, matches)
-    selected = render_sidebar()
+def render_page(selected: str, shots: pd.DataFrame) -> None:
+    if not st.session_state.show_navigation:
+        st.toggle("Show navigation", key="show_navigation")
 
     if selected == "Shot Map":
         render_shot_map_page(shots)
@@ -502,6 +587,22 @@ def main() -> None:
             '<div class="app-subtitle">This section is intentionally parked while we build and validate the France Shot Map POC first.</div>',
             unsafe_allow_html=True,
         )
+
+
+def main() -> None:
+    inject_css()
+    initialise_state()
+    events, qualifiers, matches = load_data()
+    shots = france_shots(events, qualifiers, matches)
+
+    if not st.session_state.show_navigation:
+        render_page(st.session_state.selected_nav, shots)
+    else:
+        nav_col, page_col = st.columns([0.25, 0.75], gap="large")
+        with nav_col:
+            selected = render_navigation()
+        with page_col:
+            render_page(selected, shots)
 
 
 if __name__ == "__main__":
