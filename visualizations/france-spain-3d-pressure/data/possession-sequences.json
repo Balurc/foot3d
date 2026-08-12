@@ -8,7 +8,7 @@
   "method": {
     "version": "1.0",
     "description": "Shot-ending attacking sequences reconstructed from ordered WhoScored events.",
-    "carryRule": "Carries are inferred only between consecutive actions by the same player, over 3–35 metres and 1–10 seconds.",
+    "carryRule": "Carries are inferred from a completed pass endpoint to the receiver's next action, or between consecutive actions by the same player, over 3–35 metres and 1–10 seconds.",
     "orientation": "Every sequence is shown with the attacking team moving from left to right, matching WhoScored's normalized coordinates.",
     "limitations": "Opponent clearances without controlled possession do not end a sequence. Attack types are transparent rule-based labels, not tracking-derived tactical classifications."
   },
@@ -22,6 +22,7 @@
       "terminalPlayerAsset": "./assets/players/spain/porro.png",
       "startElapsedMinute": 63.65,
       "endElapsedMinute": 64.55,
+      "attackEndElapsedMinute": 64.55,
       "displayMinute": "57'",
       "durationSeconds": 54.0,
       "passCount": 18,
@@ -41,6 +42,8 @@
       "endZone": "Penalty area",
       "attackType": "Established build-up",
       "outcome": "Goal",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": true,
       "actions": [
         {
@@ -141,6 +144,25 @@
         },
         {
           "order": 7,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Aymeric Laporte",
+          "playerId": 122117,
+          "playerAsset": "./assets/players/spain/laporte.png",
+          "elapsedMinute": 63.775,
+          "displayMinute": "56'",
+          "x": 11.7,
+          "y": 85.8,
+          "endX": 22.5,
+          "endY": 86.0,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 11.3
+        },
+        {
+          "order": 8,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aymeric Laporte",
@@ -156,7 +178,26 @@
           "inferred": false
         },
         {
-          "order": 8,
+          "order": 9,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Rodri",
+          "playerId": 303139,
+          "playerAsset": "./assets/players/spain/rodri.png",
+          "elapsedMinute": 63.833,
+          "displayMinute": "56'",
+          "x": 19.4,
+          "y": 74.0,
+          "endX": 20.6,
+          "endY": 68.7,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.8
+        },
+        {
+          "order": 10,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -172,7 +213,26 @@
           "inferred": false
         },
         {
-          "order": 9,
+          "order": 11,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Fabián Ruiz",
+          "playerId": 294193,
+          "playerAsset": "./assets/players/spain/ruiz.png",
+          "elapsedMinute": 63.875,
+          "displayMinute": "56'",
+          "x": 25.7,
+          "y": 42.2,
+          "endX": 21.5,
+          "endY": 34.9,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 6.6
+        },
+        {
+          "order": 12,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Fabián Ruiz",
@@ -188,7 +248,26 @@
           "inferred": false
         },
         {
-          "order": 10,
+          "order": 13,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Pedro Porro",
+          "playerId": 362352,
+          "playerAsset": "./assets/players/spain/porro.png",
+          "elapsedMinute": 63.95,
+          "displayMinute": "57'",
+          "x": 22.6,
+          "y": 5.5,
+          "endX": 28.3,
+          "endY": 26.2,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 15.3
+        },
+        {
+          "order": 14,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedro Porro",
@@ -204,7 +283,7 @@
           "inferred": false
         },
         {
-          "order": 11,
+          "order": 15,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -220,7 +299,7 @@
           "inferred": false
         },
         {
-          "order": 12,
+          "order": 16,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedro Porro",
@@ -236,7 +315,26 @@
           "inferred": false
         },
         {
-          "order": 13,
+          "order": 17,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Aymeric Laporte",
+          "playerId": 122117,
+          "playerAsset": "./assets/players/spain/laporte.png",
+          "elapsedMinute": 64.075,
+          "displayMinute": "57'",
+          "x": 23.8,
+          "y": 70.5,
+          "endX": 28.7,
+          "endY": 70.8,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 5.1
+        },
+        {
+          "order": 18,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aymeric Laporte",
@@ -252,7 +350,26 @@
           "inferred": false
         },
         {
-          "order": 14,
+          "order": 19,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Dani Olmo",
+          "playerId": 261212,
+          "playerAsset": "./assets/players/spain/olmo.png",
+          "elapsedMinute": 64.167,
+          "displayMinute": "57'",
+          "x": 54.4,
+          "y": 66.9,
+          "endX": 72.4,
+          "endY": 63.0,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 19.1
+        },
+        {
+          "order": 20,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Dani Olmo",
@@ -268,7 +385,7 @@
           "inferred": false
         },
         {
-          "order": 15,
+          "order": 21,
           "kind": "shot",
           "eventType": "SavedShot",
           "player": "Álex Baena",
@@ -284,7 +401,7 @@
           "inferred": false
         },
         {
-          "order": 16,
+          "order": 22,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Álex Baena",
@@ -300,7 +417,7 @@
           "inferred": false
         },
         {
-          "order": 17,
+          "order": 23,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -316,7 +433,7 @@
           "inferred": false
         },
         {
-          "order": 18,
+          "order": 24,
           "kind": "balltouch",
           "eventType": "BallTouch",
           "player": "Fabián Ruiz",
@@ -332,7 +449,7 @@
           "inferred": false
         },
         {
-          "order": 19,
+          "order": 25,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -348,7 +465,7 @@
           "inferred": false
         },
         {
-          "order": 20,
+          "order": 26,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Fabián Ruiz",
@@ -364,7 +481,26 @@
           "inferred": false
         },
         {
-          "order": 21,
+          "order": 27,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Pedro Porro",
+          "playerId": 362352,
+          "playerAsset": "./assets/players/spain/porro.png",
+          "elapsedMinute": 64.475,
+          "displayMinute": "57'",
+          "x": 73.6,
+          "y": 18.8,
+          "endX": 75.5,
+          "endY": 27.2,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 6.1
+        },
+        {
+          "order": 28,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedro Porro",
@@ -380,7 +516,7 @@
           "inferred": false
         },
         {
-          "order": 22,
+          "order": 29,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Dani Olmo",
@@ -396,7 +532,26 @@
           "inferred": false
         },
         {
-          "order": 23,
+          "order": 30,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Pedro Porro",
+          "playerId": 362352,
+          "playerAsset": "./assets/players/spain/porro.png",
+          "elapsedMinute": 64.533,
+          "displayMinute": "57'",
+          "x": 83.2,
+          "y": 33.6,
+          "endX": 88.8,
+          "endY": 42.7,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 8.5
+        },
+        {
+          "order": 31,
           "kind": "goal",
           "eventType": "Goal",
           "player": "Pedro Porro",
@@ -420,24 +575,256 @@
       "title": "Goal · Mikel Oyarzabal",
       "terminalPlayer": "Mikel Oyarzabal",
       "terminalPlayerAsset": "./assets/players/spain/oyarzabal.png",
-      "startElapsedMinute": 21.867,
+      "startElapsedMinute": 18.85,
       "endElapsedMinute": 21.867,
+      "attackEndElapsedMinute": 19.367,
       "displayMinute": "21'",
-      "durationSeconds": 0.0,
-      "passCount": 0,
-      "playerCount": 1,
+      "durationSeconds": 31.0,
+      "passCount": 6,
+      "playerCount": 7,
       "players": [
+        "Pedro Porro",
+        "Pau Cubarsí",
+        "Aymeric Laporte",
+        "Dani Olmo",
+        "Marc Cucurella",
+        "Lamine Yamal",
         "Mikel Oyarzabal"
       ],
-      "netProgressionMetres": 0.0,
-      "startZone": "Penalty area",
+      "netProgressionMetres": 45.1,
+      "startZone": "Middle third · left",
       "endZone": "Penalty area",
       "attackType": "Penalty",
       "outcome": "Goal",
+      "restartDelaySeconds": 150.0,
+      "phaseNote": "Penalty won, then converted after the stoppage",
       "isGoal": true,
       "actions": [
         {
           "order": 1,
+          "kind": "pass",
+          "eventType": "Pass",
+          "player": "Pedro Porro",
+          "playerId": 362352,
+          "playerAsset": "./assets/players/spain/porro.png",
+          "elapsedMinute": 18.85,
+          "displayMinute": "18'",
+          "x": 45.5,
+          "y": 0.0,
+          "endX": 26.3,
+          "endY": 5.9,
+          "successful": true,
+          "inferred": false
+        },
+        {
+          "order": 2,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Pau Cubarsí",
+          "playerId": 498386,
+          "playerAsset": "./assets/players/spain/cubarsi.png",
+          "elapsedMinute": 18.892,
+          "displayMinute": "18'",
+          "x": 26.3,
+          "y": 5.9,
+          "endX": 23.7,
+          "endY": 14.9,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 6.7
+        },
+        {
+          "order": 3,
+          "kind": "pass",
+          "eventType": "Pass",
+          "player": "Pau Cubarsí",
+          "playerId": 498386,
+          "playerAsset": "./assets/players/spain/cubarsi.png",
+          "elapsedMinute": 18.933,
+          "displayMinute": "18'",
+          "x": 23.7,
+          "y": 14.9,
+          "endX": 23.9,
+          "endY": 55.7,
+          "successful": true,
+          "inferred": false
+        },
+        {
+          "order": 4,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Aymeric Laporte",
+          "playerId": 122117,
+          "playerAsset": "./assets/players/spain/laporte.png",
+          "elapsedMinute": 18.975,
+          "displayMinute": "19'",
+          "x": 23.9,
+          "y": 55.7,
+          "endX": 30.5,
+          "endY": 67.1,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 10.4
+        },
+        {
+          "order": 5,
+          "kind": "pass",
+          "eventType": "Pass",
+          "player": "Aymeric Laporte",
+          "playerId": 122117,
+          "playerAsset": "./assets/players/spain/laporte.png",
+          "elapsedMinute": 19.017,
+          "displayMinute": "19'",
+          "x": 30.5,
+          "y": 67.1,
+          "endX": 24.8,
+          "endY": 31.7,
+          "successful": true,
+          "inferred": false
+        },
+        {
+          "order": 6,
+          "kind": "pass",
+          "eventType": "Pass",
+          "player": "Pau Cubarsí",
+          "playerId": 498386,
+          "playerAsset": "./assets/players/spain/cubarsi.png",
+          "elapsedMinute": 19.067,
+          "displayMinute": "19'",
+          "x": 24.4,
+          "y": 29.8,
+          "endX": 45.1,
+          "endY": 9.7,
+          "successful": true,
+          "inferred": false
+        },
+        {
+          "order": 7,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Dani Olmo",
+          "playerId": 261212,
+          "playerAsset": "./assets/players/spain/olmo.png",
+          "elapsedMinute": 19.108,
+          "displayMinute": "19'",
+          "x": 45.1,
+          "y": 9.7,
+          "endX": 42.0,
+          "endY": 32.3,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 15.7
+        },
+        {
+          "order": 8,
+          "kind": "pass",
+          "eventType": "Pass",
+          "player": "Dani Olmo",
+          "playerId": 261212,
+          "playerAsset": "./assets/players/spain/olmo.png",
+          "elapsedMinute": 19.15,
+          "displayMinute": "19'",
+          "x": 42.0,
+          "y": 32.3,
+          "endX": 38.3,
+          "endY": 63.8,
+          "successful": true,
+          "inferred": false
+        },
+        {
+          "order": 9,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Aymeric Laporte",
+          "playerId": 122117,
+          "playerAsset": "./assets/players/spain/laporte.png",
+          "elapsedMinute": 19.192,
+          "displayMinute": "19'",
+          "x": 38.3,
+          "y": 63.8,
+          "endX": 54.8,
+          "endY": 77.1,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 19.5
+        },
+        {
+          "order": 10,
+          "kind": "pass",
+          "eventType": "Pass",
+          "player": "Aymeric Laporte",
+          "playerId": 122117,
+          "playerAsset": "./assets/players/spain/laporte.png",
+          "elapsedMinute": 19.233,
+          "displayMinute": "19'",
+          "x": 54.8,
+          "y": 77.1,
+          "endX": 74.9,
+          "endY": 94.5,
+          "successful": true,
+          "inferred": false
+        },
+        {
+          "order": 11,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Marc Cucurella",
+          "playerId": 363496,
+          "playerAsset": "./assets/players/spain/cucurella.png",
+          "elapsedMinute": 19.258,
+          "displayMinute": "19'",
+          "x": 74.9,
+          "y": 94.5,
+          "endX": 83.4,
+          "endY": 94.5,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 8.9
+        },
+        {
+          "order": 12,
+          "kind": "pass",
+          "eventType": "Pass",
+          "player": "Marc Cucurella",
+          "playerId": 363496,
+          "playerAsset": "./assets/players/spain/cucurella.png",
+          "elapsedMinute": 19.283,
+          "displayMinute": "19'",
+          "x": 83.4,
+          "y": 94.5,
+          "endX": 88.8,
+          "endY": 24.2,
+          "successful": false,
+          "inferred": false
+        },
+        {
+          "order": 13,
+          "kind": "penaltywon",
+          "eventType": "Penalty won",
+          "player": "Lamine Yamal",
+          "playerId": 480249,
+          "playerAsset": "./assets/players/spain/yamal.png",
+          "elapsedMinute": 19.367,
+          "displayMinute": "19'",
+          "x": 88.6,
+          "y": 25.8,
+          "endX": 88.6,
+          "endY": 25.8,
+          "successful": true,
+          "inferred": false
+        },
+        {
+          "order": 14,
           "kind": "goal",
           "eventType": "Goal",
           "player": "Mikel Oyarzabal",
@@ -450,7 +837,8 @@
           "endX": 88.5,
           "endY": 50.0,
           "successful": true,
-          "inferred": false
+          "inferred": false,
+          "phaseBreak": true
         }
       ]
     },
@@ -463,6 +851,7 @@
       "terminalPlayerAsset": "./assets/players/france/kylian-mbappe.png",
       "startElapsedMinute": 102.933,
       "endElapsedMinute": 103.367,
+      "attackEndElapsedMinute": 103.367,
       "displayMinute": "96'",
       "durationSeconds": 26.0,
       "passCount": 7,
@@ -480,6 +869,8 @@
       "endZone": "Final third · right",
       "attackType": "Established build-up",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -564,6 +955,25 @@
         },
         {
           "order": 6,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Ousmane Dembélé",
+          "playerId": 299513,
+          "playerAsset": "./assets/players/france/dembele.png",
+          "elapsedMinute": 103.092,
+          "displayMinute": "96'",
+          "x": 70.6,
+          "y": 9.4,
+          "endX": 88.1,
+          "endY": 27.4,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 22.1
+        },
+        {
+          "order": 7,
           "kind": "shot",
           "eventType": "SavedShot",
           "player": "Ousmane Dembélé",
@@ -579,7 +989,7 @@
           "inferred": false
         },
         {
-          "order": 7,
+          "order": 8,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Jules Koundé",
@@ -595,7 +1005,7 @@
           "inferred": false
         },
         {
-          "order": 8,
+          "order": 9,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Manu Koné",
@@ -611,7 +1021,7 @@
           "inferred": false
         },
         {
-          "order": 9,
+          "order": 10,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Désiré Doué",
@@ -627,7 +1037,26 @@
           "inferred": false
         },
         {
-          "order": 10,
+          "order": 11,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Kylian Mbappé",
+          "playerId": 300713,
+          "playerAsset": "./assets/players/france/kylian-mbappe.png",
+          "elapsedMinute": 103.35,
+          "displayMinute": "96'",
+          "x": 73.4,
+          "y": 74.9,
+          "endX": 77.1,
+          "endY": 70.9,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.7
+        },
+        {
+          "order": 12,
           "kind": "shot",
           "eventType": "MissedShots",
           "player": "Kylian Mbappé",
@@ -653,6 +1082,7 @@
       "terminalPlayerAsset": "./assets/players/france/dembele.png",
       "startElapsedMinute": 102.933,
       "endElapsedMinute": 103.167,
+      "attackEndElapsedMinute": 103.167,
       "displayMinute": "96'",
       "durationSeconds": 14.0,
       "passCount": 4,
@@ -668,6 +1098,8 @@
       "endZone": "Penalty area",
       "attackType": "Counterattack",
       "outcome": "Shot saved",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -752,6 +1184,25 @@
         },
         {
           "order": 6,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Ousmane Dembélé",
+          "playerId": 299513,
+          "playerAsset": "./assets/players/france/dembele.png",
+          "elapsedMinute": 103.092,
+          "displayMinute": "96'",
+          "x": 70.6,
+          "y": 9.4,
+          "endX": 88.1,
+          "endY": 27.4,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 22.1
+        },
+        {
+          "order": 7,
           "kind": "shot",
           "eventType": "SavedShot",
           "player": "Ousmane Dembélé",
@@ -777,6 +1228,7 @@
       "terminalPlayerAsset": "./assets/players/france/dembele.png",
       "startElapsedMinute": 101.133,
       "endElapsedMinute": 101.283,
+      "attackEndElapsedMinute": 101.283,
       "displayMinute": "94'",
       "durationSeconds": 9.0,
       "passCount": 3,
@@ -792,6 +1244,8 @@
       "endZone": "Penalty area",
       "attackType": "Set piece",
       "outcome": "Shot saved",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -828,6 +1282,25 @@
         },
         {
           "order": 3,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Rayan Cherki",
+          "playerId": 386153,
+          "playerAsset": "./assets/players/france/cherki.png",
+          "elapsedMinute": 101.225,
+          "displayMinute": "94'",
+          "x": 64.5,
+          "y": 32.3,
+          "endX": 77.5,
+          "endY": 31.5,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 13.7
+        },
+        {
+          "order": 4,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rayan Cherki",
@@ -843,7 +1316,26 @@
           "inferred": false
         },
         {
-          "order": 4,
+          "order": 5,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Ousmane Dembélé",
+          "playerId": 299513,
+          "playerAsset": "./assets/players/france/dembele.png",
+          "elapsedMinute": 101.267,
+          "displayMinute": "94'",
+          "x": 88.4,
+          "y": 26.7,
+          "endX": 90.2,
+          "endY": 30.3,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.1
+        },
+        {
+          "order": 6,
           "kind": "shot",
           "eventType": "SavedShot",
           "player": "Ousmane Dembélé",
@@ -869,6 +1361,7 @@
       "terminalPlayerAsset": "./assets/players/spain/williams.png",
       "startElapsedMinute": 100.033,
       "endElapsedMinute": 100.733,
+      "attackEndElapsedMinute": 100.733,
       "displayMinute": "93'",
       "durationSeconds": 42.0,
       "passCount": 10,
@@ -889,6 +1382,8 @@
       "endZone": "Penalty area",
       "attackType": "Established build-up",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -941,6 +1436,25 @@
         },
         {
           "order": 4,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Pedri",
+          "playerId": 402197,
+          "playerAsset": "./assets/players/spain/pedri.png",
+          "elapsedMinute": 100.142,
+          "displayMinute": "93'",
+          "x": 44.5,
+          "y": 75.9,
+          "endX": 43.6,
+          "endY": 69.3,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.6
+        },
+        {
+          "order": 5,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedri",
@@ -956,7 +1470,26 @@
           "inferred": false
         },
         {
-          "order": 5,
+          "order": 6,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Rodri",
+          "playerId": 303139,
+          "playerAsset": "./assets/players/spain/rodri.png",
+          "elapsedMinute": 100.183,
+          "displayMinute": "93'",
+          "x": 45.7,
+          "y": 53.6,
+          "endX": 52.4,
+          "endY": 52.1,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 7.1
+        },
+        {
+          "order": 7,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -972,7 +1505,7 @@
           "inferred": false
         },
         {
-          "order": 6,
+          "order": 8,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedri",
@@ -988,7 +1521,7 @@
           "inferred": false
         },
         {
-          "order": 7,
+          "order": 9,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pau Cubarsí",
@@ -1004,7 +1537,7 @@
           "inferred": false
         },
         {
-          "order": 8,
+          "order": 10,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -1020,7 +1553,26 @@
           "inferred": false
         },
         {
-          "order": 9,
+          "order": 11,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Lamine Yamal",
+          "playerId": 480249,
+          "playerAsset": "./assets/players/spain/yamal.png",
+          "elapsedMinute": 100.333,
+          "displayMinute": "93'",
+          "x": 55.7,
+          "y": 6.5,
+          "endX": 45.9,
+          "endY": 6.7,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 10.3
+        },
+        {
+          "order": 12,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Lamine Yamal",
@@ -1036,7 +1588,26 @@
           "inferred": false
         },
         {
-          "order": 10,
+          "order": 13,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Marcos Llorente",
+          "playerId": 254582,
+          "playerAsset": "./assets/players/spain/llorente.png",
+          "elapsedMinute": 100.392,
+          "displayMinute": "93'",
+          "x": 29.1,
+          "y": 10.0,
+          "endX": 26.1,
+          "endY": 11.5,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.3
+        },
+        {
+          "order": 14,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Marcos Llorente",
@@ -1052,7 +1623,7 @@
           "inferred": false
         },
         {
-          "order": 11,
+          "order": 15,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Unai Simón",
@@ -1068,7 +1639,7 @@
           "inferred": false
         },
         {
-          "order": 12,
+          "order": 16,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pau Cubarsí",
@@ -1084,7 +1655,7 @@
           "inferred": false
         },
         {
-          "order": 13,
+          "order": 17,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Ferran Torres",
@@ -1100,7 +1671,26 @@
           "inferred": false
         },
         {
-          "order": 14,
+          "order": 18,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Nico Williams",
+          "playerId": 408449,
+          "playerAsset": "./assets/players/spain/williams.png",
+          "elapsedMinute": 100.675,
+          "displayMinute": "93'",
+          "x": 70.3,
+          "y": 81.5,
+          "endX": 95.5,
+          "endY": 70.5,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 27.5
+        },
+        {
+          "order": 19,
           "kind": "shot",
           "eventType": "MissedShots",
           "player": "Nico Williams",
@@ -1126,6 +1716,7 @@
       "terminalPlayerAsset": "./assets/players/france/kylian-mbappe.png",
       "startElapsedMinute": 94.0,
       "endElapsedMinute": 95.117,
+      "attackEndElapsedMinute": 95.117,
       "displayMinute": "88'",
       "durationSeconds": 67.0,
       "passCount": 4,
@@ -1144,6 +1735,8 @@
       "endZone": "Final third · right",
       "attackType": "Open-play attack",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -1196,6 +1789,25 @@
         },
         {
           "order": 4,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Jules Koundé",
+          "playerId": 301019,
+          "playerAsset": "./assets/players/france/kounde.png",
+          "elapsedMinute": 94.117,
+          "displayMinute": "87'",
+          "x": 31.3,
+          "y": 17.6,
+          "endX": 34.3,
+          "endY": 14.7,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.7
+        },
+        {
+          "order": 5,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Jules Koundé",
@@ -1211,7 +1823,7 @@
           "inferred": false
         },
         {
-          "order": 5,
+          "order": 6,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Ousmane Dembélé",
@@ -1227,7 +1839,26 @@
           "inferred": false
         },
         {
-          "order": 6,
+          "order": 7,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Rayan Cherki",
+          "playerId": 386153,
+          "playerAsset": "./assets/players/france/cherki.png",
+          "elapsedMinute": 94.217,
+          "displayMinute": "87'",
+          "x": 59.7,
+          "y": 16.6,
+          "endX": 66.7,
+          "endY": 22.6,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 8.4
+        },
+        {
+          "order": 8,
           "kind": "balltouch",
           "eventType": "BallTouch",
           "player": "Rayan Cherki",
@@ -1243,7 +1874,7 @@
           "inferred": false
         },
         {
-          "order": 7,
+          "order": 9,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Ousmane Dembélé",
@@ -1259,7 +1890,26 @@
           "inferred": false
         },
         {
-          "order": 8,
+          "order": 10,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Désiré Doué",
+          "playerId": 433183,
+          "playerAsset": "./assets/players/france/doue.png",
+          "elapsedMinute": 94.3,
+          "displayMinute": "87'",
+          "x": 81.3,
+          "y": 80.8,
+          "endX": 81.5,
+          "endY": 75.2,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.8
+        },
+        {
+          "order": 11,
           "kind": "takeon",
           "eventType": "TakeOn",
           "player": "Désiré Doué",
@@ -1275,7 +1925,23 @@
           "inferred": false
         },
         {
-          "order": 9,
+          "order": 12,
+          "kind": "foul",
+          "eventType": "Foul",
+          "player": "Désiré Doué",
+          "playerId": 433183,
+          "playerAsset": "./assets/players/france/doue.png",
+          "elapsedMinute": 94.367,
+          "displayMinute": "87'",
+          "x": 81.2,
+          "y": 75.0,
+          "endX": 81.2,
+          "endY": 75.0,
+          "successful": true,
+          "inferred": false
+        },
+        {
+          "order": 13,
           "kind": "shot",
           "eventType": "MissedShots",
           "player": "Kylian Mbappé",
@@ -1301,6 +1967,7 @@
       "terminalPlayerAsset": "./assets/players/france/doue.png",
       "startElapsedMinute": 87.917,
       "endElapsedMinute": 87.917,
+      "attackEndElapsedMinute": 87.917,
       "displayMinute": "80'",
       "durationSeconds": 0.0,
       "passCount": 0,
@@ -1313,6 +1980,8 @@
       "endZone": "Final third · right",
       "attackType": "Open-play attack",
       "outcome": "Shot saved",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -1342,6 +2011,7 @@
       "terminalPlayerAsset": "./assets/players/spain/torres.png",
       "startElapsedMinute": 84.417,
       "endElapsedMinute": 84.8,
+      "attackEndElapsedMinute": 84.8,
       "displayMinute": "77'",
       "durationSeconds": 23.0,
       "passCount": 6,
@@ -1360,6 +2030,8 @@
       "endZone": "Penalty area",
       "attackType": "Set piece",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -1476,6 +2148,25 @@
         },
         {
           "order": 8,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Pedri",
+          "playerId": 402197,
+          "playerAsset": "./assets/players/spain/pedri.png",
+          "elapsedMinute": 84.65,
+          "displayMinute": "77'",
+          "x": 61.5,
+          "y": 31.9,
+          "endX": 75.8,
+          "endY": 59.9,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 24.2
+        },
+        {
+          "order": 9,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedri",
@@ -1491,7 +2182,26 @@
           "inferred": false
         },
         {
-          "order": 9,
+          "order": 10,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Álex Baena",
+          "playerId": 395242,
+          "playerAsset": "./assets/players/spain/baena.png",
+          "elapsedMinute": 84.733,
+          "displayMinute": "77'",
+          "x": 81.3,
+          "y": 75.9,
+          "endX": 83.6,
+          "endY": 73.2,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.0
+        },
+        {
+          "order": 11,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Álex Baena",
@@ -1507,7 +2217,7 @@
           "inferred": false
         },
         {
-          "order": 10,
+          "order": 12,
           "kind": "shot",
           "eventType": "MissedShots",
           "player": "Ferran Torres",
@@ -1533,6 +2243,7 @@
       "terminalPlayerAsset": "./assets/players/france/doue.png",
       "startElapsedMinute": 73.75,
       "endElapsedMinute": 74.0,
+      "attackEndElapsedMinute": 74.0,
       "displayMinute": "67'",
       "durationSeconds": 15.0,
       "passCount": 4,
@@ -1547,6 +2258,8 @@
       "endZone": "Final third · centre",
       "attackType": "Set piece",
       "outcome": "Shot saved",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -1615,6 +2328,25 @@
         },
         {
           "order": 5,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Désiré Doué",
+          "playerId": 433183,
+          "playerAsset": "./assets/players/france/doue.png",
+          "elapsedMinute": 73.958,
+          "displayMinute": "67'",
+          "x": 78.2,
+          "y": 73.5,
+          "endX": 80.1,
+          "endY": 63.6,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 7.0
+        },
+        {
+          "order": 6,
           "kind": "shot",
           "eventType": "SavedShot",
           "player": "Désiré Doué",
@@ -1640,6 +2372,7 @@
       "terminalPlayerAsset": "./assets/players/france/kylian-mbappe.png",
       "startElapsedMinute": 73.267,
       "endElapsedMinute": 73.517,
+      "attackEndElapsedMinute": 73.517,
       "displayMinute": "66'",
       "durationSeconds": 15.0,
       "passCount": 3,
@@ -1656,6 +2389,8 @@
       "endZone": "Penalty area",
       "attackType": "Set piece",
       "outcome": "Shot saved",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -1676,6 +2411,25 @@
         },
         {
           "order": 2,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Désiré Doué",
+          "playerId": 433183,
+          "playerAsset": "./assets/players/france/doue.png",
+          "elapsedMinute": 73.308,
+          "displayMinute": "66'",
+          "x": 73.0,
+          "y": 94.9,
+          "endX": 70.9,
+          "endY": 85.3,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 6.9
+        },
+        {
+          "order": 3,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Désiré Doué",
@@ -1691,7 +2445,7 @@
           "inferred": false
         },
         {
-          "order": 3,
+          "order": 4,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aurélien Tchouaméni",
@@ -1707,7 +2461,26 @@
           "inferred": false
         },
         {
-          "order": 4,
+          "order": 5,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Ousmane Dembélé",
+          "playerId": 299513,
+          "playerAsset": "./assets/players/france/dembele.png",
+          "elapsedMinute": 73.408,
+          "displayMinute": "66'",
+          "x": 70.6,
+          "y": 21.2,
+          "endX": 77.6,
+          "endY": 25.0,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 7.8
+        },
+        {
+          "order": 6,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Ousmane Dembélé",
@@ -1723,7 +2496,7 @@
           "inferred": false
         },
         {
-          "order": 5,
+          "order": 7,
           "kind": "shot",
           "eventType": "SavedShot",
           "player": "Kylian Mbappé",
@@ -1749,6 +2522,7 @@
       "terminalPlayerAsset": "./assets/players/france/tchouameni.png",
       "startElapsedMinute": 71.583,
       "endElapsedMinute": 71.617,
+      "attackEndElapsedMinute": 71.617,
       "displayMinute": "64'",
       "durationSeconds": 2.0,
       "passCount": 1,
@@ -1762,6 +2536,8 @@
       "endZone": "Penalty area",
       "attackType": "Set piece",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -1807,6 +2583,7 @@
       "terminalPlayerAsset": "./assets/players/spain/baena.png",
       "startElapsedMinute": 63.65,
       "endElapsedMinute": 64.283,
+      "attackEndElapsedMinute": 64.283,
       "displayMinute": "57'",
       "durationSeconds": 38.0,
       "passCount": 13,
@@ -1826,6 +2603,8 @@
       "endZone": "Final third · right",
       "attackType": "Established build-up",
       "outcome": "Shot saved",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -1926,6 +2705,25 @@
         },
         {
           "order": 7,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Aymeric Laporte",
+          "playerId": 122117,
+          "playerAsset": "./assets/players/spain/laporte.png",
+          "elapsedMinute": 63.775,
+          "displayMinute": "56'",
+          "x": 11.7,
+          "y": 85.8,
+          "endX": 22.5,
+          "endY": 86.0,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 11.3
+        },
+        {
+          "order": 8,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aymeric Laporte",
@@ -1941,7 +2739,26 @@
           "inferred": false
         },
         {
-          "order": 8,
+          "order": 9,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Rodri",
+          "playerId": 303139,
+          "playerAsset": "./assets/players/spain/rodri.png",
+          "elapsedMinute": 63.833,
+          "displayMinute": "56'",
+          "x": 19.4,
+          "y": 74.0,
+          "endX": 20.6,
+          "endY": 68.7,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.8
+        },
+        {
+          "order": 10,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -1957,7 +2774,26 @@
           "inferred": false
         },
         {
-          "order": 9,
+          "order": 11,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Fabián Ruiz",
+          "playerId": 294193,
+          "playerAsset": "./assets/players/spain/ruiz.png",
+          "elapsedMinute": 63.875,
+          "displayMinute": "56'",
+          "x": 25.7,
+          "y": 42.2,
+          "endX": 21.5,
+          "endY": 34.9,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 6.6
+        },
+        {
+          "order": 12,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Fabián Ruiz",
@@ -1973,7 +2809,26 @@
           "inferred": false
         },
         {
-          "order": 10,
+          "order": 13,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Pedro Porro",
+          "playerId": 362352,
+          "playerAsset": "./assets/players/spain/porro.png",
+          "elapsedMinute": 63.95,
+          "displayMinute": "57'",
+          "x": 22.6,
+          "y": 5.5,
+          "endX": 28.3,
+          "endY": 26.2,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 15.3
+        },
+        {
+          "order": 14,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedro Porro",
@@ -1989,7 +2844,7 @@
           "inferred": false
         },
         {
-          "order": 11,
+          "order": 15,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -2005,7 +2860,7 @@
           "inferred": false
         },
         {
-          "order": 12,
+          "order": 16,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedro Porro",
@@ -2021,7 +2876,26 @@
           "inferred": false
         },
         {
-          "order": 13,
+          "order": 17,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Aymeric Laporte",
+          "playerId": 122117,
+          "playerAsset": "./assets/players/spain/laporte.png",
+          "elapsedMinute": 64.075,
+          "displayMinute": "57'",
+          "x": 23.8,
+          "y": 70.5,
+          "endX": 28.7,
+          "endY": 70.8,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 5.1
+        },
+        {
+          "order": 18,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aymeric Laporte",
@@ -2037,7 +2911,26 @@
           "inferred": false
         },
         {
-          "order": 14,
+          "order": 19,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Dani Olmo",
+          "playerId": 261212,
+          "playerAsset": "./assets/players/spain/olmo.png",
+          "elapsedMinute": 64.167,
+          "displayMinute": "57'",
+          "x": 54.4,
+          "y": 66.9,
+          "endX": 72.4,
+          "endY": 63.0,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 19.1
+        },
+        {
+          "order": 20,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Dani Olmo",
@@ -2053,7 +2946,7 @@
           "inferred": false
         },
         {
-          "order": 15,
+          "order": 21,
           "kind": "shot",
           "eventType": "SavedShot",
           "player": "Álex Baena",
@@ -2079,6 +2972,7 @@
       "terminalPlayerAsset": "./assets/players/spain/oyarzabal.png",
       "startElapsedMinute": 57.633,
       "endElapsedMinute": 58.4,
+      "attackEndElapsedMinute": 58.4,
       "displayMinute": "51'",
       "durationSeconds": 46.0,
       "passCount": 11,
@@ -2101,6 +2995,8 @@
       "endZone": "Final third · right",
       "attackType": "Established build-up",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -2217,6 +3113,25 @@
         },
         {
           "order": 8,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Unai Simón",
+          "playerId": 332823,
+          "playerAsset": "./assets/players/spain/simon.png",
+          "elapsedMinute": 57.792,
+          "displayMinute": "50'",
+          "x": 17.4,
+          "y": 44.2,
+          "endX": 21.3,
+          "endY": 42.5,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.3
+        },
+        {
+          "order": 9,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Unai Simón",
@@ -2232,7 +3147,7 @@
           "inferred": false
         },
         {
-          "order": 9,
+          "order": 10,
           "kind": "interception",
           "eventType": "Interception",
           "player": "Pedro Porro",
@@ -2248,7 +3163,7 @@
           "inferred": false
         },
         {
-          "order": 10,
+          "order": 11,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Pedro Porro",
@@ -2264,7 +3179,26 @@
           "inferred": false
         },
         {
-          "order": 11,
+          "order": 12,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Dani Olmo",
+          "playerId": 261212,
+          "playerAsset": "./assets/players/spain/olmo.png",
+          "elapsedMinute": 57.967,
+          "displayMinute": "50'",
+          "x": 56.4,
+          "y": 16.3,
+          "endX": 57.5,
+          "endY": 11.0,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.8
+        },
+        {
+          "order": 13,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Dani Olmo",
@@ -2280,7 +3214,7 @@
           "inferred": false
         },
         {
-          "order": 12,
+          "order": 14,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Lamine Yamal",
@@ -2296,7 +3230,7 @@
           "inferred": false
         },
         {
-          "order": 13,
+          "order": 15,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -2312,7 +3246,7 @@
           "inferred": false
         },
         {
-          "order": 14,
+          "order": 16,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aymeric Laporte",
@@ -2328,7 +3262,7 @@
           "inferred": false
         },
         {
-          "order": 15,
+          "order": 17,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Fabián Ruiz",
@@ -2344,7 +3278,26 @@
           "inferred": false
         },
         {
-          "order": 16,
+          "order": 18,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Marc Cucurella",
+          "playerId": 363496,
+          "playerAsset": "./assets/players/spain/cucurella.png",
+          "elapsedMinute": 58.158,
+          "displayMinute": "51'",
+          "x": 45.2,
+          "y": 86.7,
+          "endX": 67.4,
+          "endY": 92.3,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 23.6
+        },
+        {
+          "order": 19,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Marc Cucurella",
@@ -2360,7 +3313,26 @@
           "inferred": false
         },
         {
-          "order": 17,
+          "order": 20,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Álex Baena",
+          "playerId": 395242,
+          "playerAsset": "./assets/players/spain/baena.png",
+          "elapsedMinute": 58.258,
+          "displayMinute": "51'",
+          "x": 77.5,
+          "y": 97.1,
+          "endX": 77.1,
+          "endY": 75.2,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 14.9
+        },
+        {
+          "order": 21,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Álex Baena",
@@ -2376,7 +3348,26 @@
           "inferred": false
         },
         {
-          "order": 18,
+          "order": 22,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Mikel Oyarzabal",
+          "playerId": 298839,
+          "playerAsset": "./assets/players/spain/oyarzabal.png",
+          "elapsedMinute": 58.358,
+          "displayMinute": "51'",
+          "x": 80.4,
+          "y": 50.1,
+          "endX": 78.4,
+          "endY": 69.5,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 13.4
+        },
+        {
+          "order": 23,
           "kind": "shot",
           "eventType": "MissedShots",
           "player": "Mikel Oyarzabal",
@@ -2402,6 +3393,7 @@
       "terminalPlayerAsset": "./assets/players/spain/ruiz.png",
       "startElapsedMinute": 37.017,
       "endElapsedMinute": 37.133,
+      "attackEndElapsedMinute": 37.133,
       "displayMinute": "37'",
       "durationSeconds": 7.0,
       "passCount": 5,
@@ -2418,6 +3410,8 @@
       "endZone": "Penalty area",
       "attackType": "High-regain attack",
       "outcome": "Shot saved",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -2486,6 +3480,25 @@
         },
         {
           "order": 5,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Dani Olmo",
+          "playerId": 261212,
+          "playerAsset": "./assets/players/spain/olmo.png",
+          "elapsedMinute": 37.092,
+          "displayMinute": "37'",
+          "x": 85.3,
+          "y": 42.8,
+          "endX": 80.8,
+          "endY": 43.0,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.7
+        },
+        {
+          "order": 6,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Dani Olmo",
@@ -2501,7 +3514,7 @@
           "inferred": false
         },
         {
-          "order": 6,
+          "order": 7,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Lamine Yamal",
@@ -2517,7 +3530,7 @@
           "inferred": false
         },
         {
-          "order": 7,
+          "order": 8,
           "kind": "shot",
           "eventType": "SavedShot",
           "player": "Fabián Ruiz",
@@ -2543,6 +3556,7 @@
       "terminalPlayerAsset": "./assets/players/spain/porro.png",
       "startElapsedMinute": 36.517,
       "endElapsedMinute": 36.567,
+      "attackEndElapsedMinute": 36.567,
       "displayMinute": "36'",
       "durationSeconds": 3.0,
       "passCount": 1,
@@ -2557,6 +3571,8 @@
       "endZone": "Final third · left",
       "attackType": "Open-play attack",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -2593,6 +3609,25 @@
         },
         {
           "order": 3,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Pedro Porro",
+          "playerId": 362352,
+          "playerAsset": "./assets/players/spain/porro.png",
+          "elapsedMinute": 36.55,
+          "displayMinute": "36'",
+          "x": 70.4,
+          "y": 31.0,
+          "endX": 74.0,
+          "endY": 28.4,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.2
+        },
+        {
+          "order": 4,
           "kind": "shot",
           "eventType": "MissedShots",
           "player": "Pedro Porro",
@@ -2618,6 +3653,7 @@
       "terminalPlayerAsset": "./assets/players/france/barcola.png",
       "startElapsedMinute": 34.883,
       "endElapsedMinute": 35.75,
+      "attackEndElapsedMinute": 35.75,
       "displayMinute": "35'",
       "durationSeconds": 52.0,
       "passCount": 13,
@@ -2637,6 +3673,8 @@
       "endZone": "Final third · right",
       "attackType": "Established build-up",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -2689,6 +3727,25 @@
         },
         {
           "order": 4,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Aurélien Tchouaméni",
+          "playerId": 353423,
+          "playerAsset": "./assets/players/france/tchouameni.png",
+          "elapsedMinute": 34.95,
+          "displayMinute": "34'",
+          "x": 34.5,
+          "y": 56.1,
+          "endX": 38.1,
+          "endY": 52.4,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.5
+        },
+        {
+          "order": 5,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aurélien Tchouaméni",
@@ -2704,7 +3761,7 @@
           "inferred": false
         },
         {
-          "order": 5,
+          "order": 6,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Jules Koundé",
@@ -2720,7 +3777,26 @@
           "inferred": false
         },
         {
-          "order": 6,
+          "order": 7,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Aurélien Tchouaméni",
+          "playerId": 353423,
+          "playerAsset": "./assets/players/france/tchouameni.png",
+          "elapsedMinute": 35.05,
+          "displayMinute": "35'",
+          "x": 44.1,
+          "y": 28.0,
+          "endX": 53.8,
+          "endY": 41.1,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 13.5
+        },
+        {
+          "order": 8,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aurélien Tchouaméni",
@@ -2736,7 +3812,26 @@
           "inferred": false
         },
         {
-          "order": 7,
+          "order": 9,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Maxence Lacroix",
+          "playerId": 401130,
+          "playerAsset": "./assets/players/france/lacroix.png",
+          "elapsedMinute": 35.1,
+          "displayMinute": "35'",
+          "x": 52.1,
+          "y": 63.6,
+          "endX": 52.3,
+          "endY": 68.3,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.2
+        },
+        {
+          "order": 10,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Maxence Lacroix",
@@ -2752,7 +3847,7 @@
           "inferred": false
         },
         {
-          "order": 8,
+          "order": 11,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Lucas Digne",
@@ -2768,7 +3863,26 @@
           "inferred": false
         },
         {
-          "order": 9,
+          "order": 12,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Maxence Lacroix",
+          "playerId": 401130,
+          "playerAsset": "./assets/players/france/lacroix.png",
+          "elapsedMinute": 35.217,
+          "displayMinute": "35'",
+          "x": 43.0,
+          "y": 70.0,
+          "endX": 47.1,
+          "endY": 69.1,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.3
+        },
+        {
+          "order": 13,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Maxence Lacroix",
@@ -2784,7 +3898,7 @@
           "inferred": false
         },
         {
-          "order": 10,
+          "order": 14,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Lucas Digne",
@@ -2800,7 +3914,26 @@
           "inferred": false
         },
         {
-          "order": 11,
+          "order": 15,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Maxence Lacroix",
+          "playerId": 401130,
+          "playerAsset": "./assets/players/france/lacroix.png",
+          "elapsedMinute": 35.4,
+          "displayMinute": "35'",
+          "x": 42.6,
+          "y": 71.2,
+          "endX": 41.4,
+          "endY": 66.1,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 3.7
+        },
+        {
+          "order": 16,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Maxence Lacroix",
@@ -2816,7 +3949,7 @@
           "inferred": false
         },
         {
-          "order": 12,
+          "order": 17,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Dayot Upamecano",
@@ -2832,7 +3965,7 @@
           "inferred": false
         },
         {
-          "order": 13,
+          "order": 18,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aurélien Tchouaméni",
@@ -2848,7 +3981,26 @@
           "inferred": false
         },
         {
-          "order": 14,
+          "order": 19,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Ousmane Dembélé",
+          "playerId": 299513,
+          "playerAsset": "./assets/players/france/dembele.png",
+          "elapsedMinute": 35.575,
+          "displayMinute": "35'",
+          "x": 53.3,
+          "y": 67.0,
+          "endX": 55.7,
+          "endY": 71.5,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.0
+        },
+        {
+          "order": 20,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Ousmane Dembélé",
@@ -2864,7 +4016,26 @@
           "inferred": false
         },
         {
-          "order": 15,
+          "order": 21,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Bradley Barcola",
+          "playerId": 425366,
+          "playerAsset": "./assets/players/france/barcola.png",
+          "elapsedMinute": 35.675,
+          "displayMinute": "35'",
+          "x": 80.6,
+          "y": 95.5,
+          "endX": 80.3,
+          "endY": 68.1,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 18.6
+        },
+        {
+          "order": 22,
           "kind": "shot",
           "eventType": "MissedShots",
           "player": "Bradley Barcola",
@@ -2890,6 +4061,7 @@
       "terminalPlayerAsset": "./assets/players/spain/olmo.png",
       "startElapsedMinute": 32.867,
       "endElapsedMinute": 33.133,
+      "attackEndElapsedMinute": 33.133,
       "displayMinute": "33'",
       "durationSeconds": 16.0,
       "passCount": 6,
@@ -2906,6 +4078,8 @@
       "endZone": "Final third · centre",
       "attackType": "Set piece",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -2958,6 +4132,25 @@
         },
         {
           "order": 4,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Rodri",
+          "playerId": 303139,
+          "playerAsset": "./assets/players/spain/rodri.png",
+          "elapsedMinute": 32.958,
+          "displayMinute": "32'",
+          "x": 68.2,
+          "y": 96.8,
+          "endX": 64.8,
+          "endY": 93.5,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 4.2
+        },
+        {
+          "order": 5,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Rodri",
@@ -2973,7 +4166,7 @@
           "inferred": false
         },
         {
-          "order": 5,
+          "order": 6,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Aymeric Laporte",
@@ -2989,7 +4182,26 @@
           "inferred": false
         },
         {
-          "order": 6,
+          "order": 7,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Fabián Ruiz",
+          "playerId": 294193,
+          "playerAsset": "./assets/players/spain/ruiz.png",
+          "elapsedMinute": 33.067,
+          "displayMinute": "33'",
+          "x": 63.5,
+          "y": 59.4,
+          "endX": 70.6,
+          "endY": 74.3,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 12.6
+        },
+        {
+          "order": 8,
           "kind": "pass",
           "eventType": "Pass",
           "player": "Fabián Ruiz",
@@ -3005,7 +4217,26 @@
           "inferred": false
         },
         {
-          "order": 7,
+          "order": 9,
+          "kind": "carry",
+          "eventType": "Inferred carry",
+          "player": "Dani Olmo",
+          "playerId": 261212,
+          "playerAsset": "./assets/players/spain/olmo.png",
+          "elapsedMinute": 33.117,
+          "displayMinute": "33'",
+          "x": 72.9,
+          "y": 77.3,
+          "endX": 72.7,
+          "endY": 66.3,
+          "successful": true,
+          "inferred": true,
+          "confidence": "moderate",
+          "inferenceReason": "pass reception to next action",
+          "distanceMetres": 7.5
+        },
+        {
+          "order": 10,
           "kind": "shot",
           "eventType": "MissedShots",
           "player": "Dani Olmo",
@@ -3031,6 +4262,7 @@
       "terminalPlayerAsset": "./assets/players/spain/baena.png",
       "startElapsedMinute": 10.017,
       "endElapsedMinute": 10.017,
+      "attackEndElapsedMinute": 10.017,
       "displayMinute": "10'",
       "durationSeconds": 0.0,
       "passCount": 0,
@@ -3043,6 +4275,8 @@
       "endZone": "Final third · left",
       "attackType": "Open-play attack",
       "outcome": "Shot saved",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {
@@ -3072,6 +4306,7 @@
       "terminalPlayerAsset": "./assets/players/france/rabiot.png",
       "startElapsedMinute": 5.817,
       "endElapsedMinute": 5.883,
+      "attackEndElapsedMinute": 5.883,
       "displayMinute": "5'",
       "durationSeconds": 4.0,
       "passCount": 0,
@@ -3085,6 +4320,8 @@
       "endZone": "Final third · centre",
       "attackType": "Set piece",
       "outcome": "Shot off target",
+      "restartDelaySeconds": null,
+      "phaseNote": null,
       "isGoal": false,
       "actions": [
         {

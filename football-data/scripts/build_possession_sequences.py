@@ -159,8 +159,10 @@ def action_payload(row: pd.Series, order: int) -> dict[str, Any]:
     }
 
 
-def infer_same_player_carry(previous: pd.Series, following: pd.Series, team: str, order: int) -> dict[str, Any] | None:
-    if previous["playerId"] != following["playerId"] or pd.isna(previous["playerId"]):
+def infer_transition_carry(previous: pd.Series, following: pd.Series, team: str, order: int) -> dict[str, Any] | None:
+    same_player = previous["playerId"] == following["playerId"] and pd.notna(previous["playerId"])
+    received_pass = previous["type_displayName"] == "Pass" and bool(previous["is_success"])
+    if not (same_player or received_pass) or pd.isna(following["playerId"]):
         return None
     if pd.isna(previous["endX"]) or pd.isna(previous["endY"]) or pd.isna(following["x"]) or pd.isna(following["y"]):
         return None
@@ -187,6 +189,7 @@ def infer_same_player_carry(previous: pd.Series, following: pd.Series, team: str
         "successful": True,
         "inferred": True,
         "confidence": "moderate",
+        "inferenceReason": "same-player actions" if same_player else "pass reception to next action",
         "distanceMetres": round(distance, 1),
     }
 
@@ -194,11 +197,31 @@ def infer_same_player_carry(previous: pd.Series, following: pd.Series, team: str
 def relevant_team_actions(sequence: pd.DataFrame, team_id: int) -> pd.DataFrame:
     allowed = {
         "BallRecovery", "Interception", "Pass", "TakeOn", "Tackle", "BallTouch",
-        "BlockedPass", "Clearance", "Goal", "MissedShots", "SavedShot",
+        "BlockedPass", "Clearance", "Foul", "Goal", "MissedShots", "SavedShot",
     }
     rows = sequence.loc[sequence["teamId"].eq(team_id) & sequence["type_displayName"].isin(allowed)].copy()
     movement = rows[["x", "y"]].notna().all(axis=1)
     return rows.loc[movement]
+
+
+def penalty_attack(events: pd.DataFrame, terminal_index: int) -> tuple[pd.DataFrame, float | None]:
+    terminal = events.iloc[terminal_index]
+    candidates = events.loc[
+        (events.index < terminal_index)
+        & events["teamId"].eq(terminal["teamId"])
+        & events["type_displayName"].eq("Foul")
+        & events["is_success"]
+        & events["qualifier_names"].apply(lambda names: "Penalty" in names)
+        & events["event_seconds"].ge(float(terminal["event_seconds"]) - 240)
+    ]
+    if candidates.empty:
+        return events.loc[[terminal_index]], None
+    foul = candidates.iloc[-1]
+    foul_index = int(foul.name)
+    start_index = find_sequence_start(events, foul_index)
+    sequence = trim_sequence_start(events.loc[start_index:foul_index], int(terminal["teamId"]))
+    sequence = pd.concat([sequence, events.loc[[terminal_index]]])
+    return sequence, float(terminal["event_seconds"] - foul["event_seconds"])
 
 
 def attack_type(sequence: pd.DataFrame, actions: pd.DataFrame, terminal: pd.Series) -> str:
@@ -233,8 +256,13 @@ def build_shot_sequence(events: pd.DataFrame, terminal_index: int) -> dict[str, 
     terminal = events.iloc[terminal_index]
     team_id = int(terminal["teamId"])
     team = str(terminal["team_name"])
-    start_index = find_sequence_start(events, terminal_index)
-    sequence = trim_sequence_start(events.loc[start_index:terminal_index], team_id)
+    is_penalty = "Penalty" in terminal["qualifier_names"]
+    restart_delay_seconds = None
+    if is_penalty:
+        sequence, restart_delay_seconds = penalty_attack(events, terminal_index)
+    else:
+        start_index = find_sequence_start(events, terminal_index)
+        sequence = trim_sequence_start(events.loc[start_index:terminal_index], team_id)
     actions_frame = relevant_team_actions(sequence, team_id)
     if actions_frame.empty:
         actions_frame = events.loc[[terminal_index]]
@@ -243,15 +271,22 @@ def build_shot_sequence(events: pd.DataFrame, terminal_index: int) -> dict[str, 
     previous: pd.Series | None = None
     for _, row in actions_frame.iterrows():
         if previous is not None:
-            carry = infer_same_player_carry(previous, row, team, len(payload_actions) + 1)
+            carry = infer_transition_carry(previous, row, team, len(payload_actions) + 1)
             if carry:
                 payload_actions.append(carry)
-        payload_actions.append(action_payload(row, len(payload_actions) + 1))
+        action = action_payload(row, len(payload_actions) + 1)
+        if row["type_displayName"] == "Foul" and "Penalty" in row["qualifier_names"] and bool(row["is_success"]):
+            action["kind"] = "penaltywon"
+            action["eventType"] = "Penalty won"
+        if is_penalty and row.name == terminal_index:
+            action["phaseBreak"] = True
+        payload_actions.append(action)
         previous = row
 
     first = actions_frame.iloc[0]
     final = actions_frame.iloc[-1]
-    duration = max(0.0, float(final["event_seconds"] - first["event_seconds"]))
+    attacking_end = actions_frame.loc[actions_frame["type_displayName"].eq("Foul")].iloc[-1] if is_penalty and actions_frame["type_displayName"].eq("Foul").any() else final
+    duration = max(0.0, float(attacking_end["event_seconds"] - first["event_seconds"]))
     players = [name for name in actions_frame["player_name"].dropna().astype(str).drop_duplicates().tolist()]
     successful_passes = actions_frame["type_displayName"].eq("Pass") & actions_frame["is_success"]
     start_x, start_y = float(first["x"]), float(first["y"])
@@ -265,6 +300,7 @@ def build_shot_sequence(events: pd.DataFrame, terminal_index: int) -> dict[str, 
         "terminalPlayerAsset": player_asset_path(team, str(terminal["player_name"])),
         "startElapsedMinute": round(float(first["elapsed_minute"]), 3),
         "endElapsedMinute": round(float(final["elapsed_minute"]), 3),
+        "attackEndElapsedMinute": round(float(attacking_end["elapsed_minute"]), 3),
         "displayMinute": f"{int(terminal['display_minute'])}'",
         "durationSeconds": round(duration, 1),
         "passCount": int(successful_passes.sum()),
@@ -275,6 +311,8 @@ def build_shot_sequence(events: pd.DataFrame, terminal_index: int) -> dict[str, 
         "endZone": zone_name(end_x, end_y),
         "attackType": attack_type(sequence, actions_frame, terminal),
         "outcome": outcome_name(terminal),
+        "restartDelaySeconds": round(restart_delay_seconds, 1) if restart_delay_seconds is not None else None,
+        "phaseNote": "Penalty won, then converted after the stoppage" if is_penalty and restart_delay_seconds is not None else None,
         "isGoal": bool(terminal["is_goal_bool"]),
         "actions": payload_actions,
     }
@@ -296,7 +334,7 @@ def build_payload(match_id: int) -> dict[str, Any]:
         "method": {
             "version": "1.0",
             "description": "Shot-ending attacking sequences reconstructed from ordered WhoScored events.",
-            "carryRule": "Carries are inferred only between consecutive actions by the same player, over 3–35 metres and 1–10 seconds.",
+            "carryRule": "Carries are inferred from a completed pass endpoint to the receiver's next action, or between consecutive actions by the same player, over 3–35 metres and 1–10 seconds.",
             "orientation": "Every sequence is shown with the attacking team moving from left to right, matching WhoScored's normalized coordinates.",
             "limitations": "Opponent clearances without controlled possession do not end a sequence. Attack types are transparent rule-based labels, not tracking-derived tactical classifications.",
         },

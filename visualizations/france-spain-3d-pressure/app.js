@@ -61,6 +61,7 @@ const sequencePlayers = document.getElementById("sequence-players");
 const sequenceProgression = document.getElementById("sequence-progression");
 const sequenceType = document.getElementById("sequence-type");
 const sequenceOutcome = document.getElementById("sequence-outcome");
+const sequencePhaseNote = document.getElementById("sequence-phase-note");
 const sequenceStartZone = document.getElementById("sequence-start-zone");
 const sequenceEndZone = document.getElementById("sequence-end-zone");
 const previousSequenceButton = document.getElementById("previous-sequence");
@@ -790,12 +791,14 @@ function buildSequenceScene(sequence) {
     || action.kind === "shot"
     || action.kind === "ballrecovery"
     || action.kind === "interception"
+    || action.kind === "penaltywon"
   ));
   const portraitIndexes = new Set([0, Math.floor(visibleActions.length / 2), visibleActions.length - 1]);
 
   visibleActions.forEach((action, index) => {
     const actionGroup = new THREE.Group();
     const isFinal = index === visibleActions.length - 1;
+    const isPhaseBreak = Boolean(action.phaseBreak);
     const hasPath = action.kind === "pass" || action.kind === "carry";
     if (hasPath) {
       const pathMaterial = action.kind === "carry"
@@ -808,6 +811,15 @@ function buildSequenceScene(sequence) {
       actionGroup.add(path);
     }
     actionGroup.add(sequenceNode(action, isFinal));
+
+    if (isPhaseBreak) {
+      const breakLabel = makeTextSprite(`RESTART · ${sequence.restartDelaySeconds.toFixed(0)} SEC LATER`, "#e2ad37", 24);
+      const breakWorld = pitchToWorld(action.x, action.y);
+      breakLabel.position.set(breakWorld.x, 1.25, breakWorld.z + 2.0);
+      breakLabel.scale.multiplyScalar(0.65);
+      breakLabel.renderOrder = 28;
+      actionGroup.add(breakLabel);
+    }
 
     const number = makeTextSprite(String(index + 1), isFinal ? "#05070a" : "#05070a", 24);
     const endWorld = pitchToWorld(action.endX, action.endY);
@@ -854,6 +866,10 @@ function updateSequencePanel() {
   sequenceProgression.textContent = `${sequence.netProgressionMetres.toFixed(0)} m`;
   sequenceType.textContent = sequence.attackType;
   sequenceOutcome.textContent = sequence.outcome;
+  sequencePhaseNote.hidden = !sequence.phaseNote;
+  sequencePhaseNote.textContent = sequence.phaseNote
+    ? `${sequence.phaseNote} · ${sequence.restartDelaySeconds.toFixed(0)} sec restart delay`
+    : "";
   sequenceStartZone.textContent = sequence.startZone;
   sequenceEndZone.textContent = sequence.endZone;
   sequenceSelect.value = sequence.id;
@@ -902,6 +918,7 @@ function enterSequenceMode() {
   surfaceMesh.material.opacity = 0.62;
   contourMesh.material.opacity = 0.025;
   updateSequencePanel();
+  resizeScene();
   resetCamera();
 }
 
@@ -917,6 +934,7 @@ function leaveSequenceMode() {
   contourMesh.material.opacity = 0.055;
   updateSurface(true);
   updateInterface();
+  resizeScene();
   resetCamera();
 }
 
@@ -1126,7 +1144,7 @@ function drawTimeline() {
   if (sequenceMode) {
     const sequence = selectedSequence();
     const start = timelineX(sequence.startElapsedMinute, width);
-    const end = timelineX(sequence.endElapsedMinute, width);
+    const end = timelineX(sequence.attackEndElapsedMinute ?? sequence.endElapsedMinute, width);
     context.fillStyle = "rgba(226, 173, 55, 0.16)";
     context.fillRect(start, 0, Math.max(3 * ratio, end - start), height);
     context.strokeStyle = "rgba(226, 173, 55, 0.9)";
@@ -1194,7 +1212,7 @@ function drawTimeline() {
   if (sequenceMode) {
     const sequence = selectedSequence();
     const label = `${sequence.displayMinute} · ${sequence.durationSeconds.toFixed(0)} SEC`;
-    const anchor = Math.max(56 * ratio, Math.min(width - 56 * ratio, timelineX(sequence.endElapsedMinute, width)));
+    const anchor = Math.max(56 * ratio, Math.min(width - 56 * ratio, timelineX(sequence.attackEndElapsedMinute ?? sequence.endElapsedMinute, width)));
     context.fillStyle = "#e2ad37";
     context.font = `${9 * ratio}px ui-monospace, monospace`;
     context.textAlign = "center";
@@ -1373,6 +1391,10 @@ function showTimelineTooltip(pointerEvent) {
 
 
 function onPointerMove(event) {
+  if (sequenceMode) {
+    tooltip.hidden = true;
+    return;
+  }
   const bounds = canvas.getBoundingClientRect();
   pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
   pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
@@ -1518,12 +1540,21 @@ function installEvents() {
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerleave", () => { tooltip.hidden = true; });
   window.addEventListener("resize", () => {
-    camera.aspect = root.clientWidth / root.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(root.clientWidth, root.clientHeight, false);
+    resizeScene();
     resetCamera();
     drawTimeline();
   });
+}
+
+
+function resizeScene() {
+  const reservedPanelWidth = sequenceMode && window.innerWidth > 760 ? 360 : 0;
+  const width = Math.max(320, root.clientWidth - reservedPanelWidth);
+  const height = root.clientHeight;
+  canvas.style.width = `${width}px`;
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height, false);
 }
 
 
@@ -1556,7 +1587,7 @@ async function start() {
     scene.fog = new THREE.Fog("#05070a", 49, 86);
     camera = new THREE.PerspectiveCamera(39, root.clientWidth / root.clientHeight, 0.1, 150);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-    renderer.setSize(root.clientWidth, root.clientHeight, false);
+    resizeScene();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
