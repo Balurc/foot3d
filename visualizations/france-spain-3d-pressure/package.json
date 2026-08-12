@@ -1,0 +1,10 @@
+{
+  "name": "france-spain-3d-pressure",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Three.js match-pressure terrain for France versus Spain at the 2026 World Cup",
+  "dependencies": {
+    "lucide": "^0.468.0",
+    "three": "0.180.0"
+  }
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070a">
+  <title>France 0–2 Spain · 3D Pressure Frontier</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="pressure-app">
+  <canvas id="pressure-scene" aria-label="Animated three-dimensional event-pressure pitch for France versus Spain"></canvas>
+
+  <div id="loading-state" role="status">
+    <span class="loading-rule"></span>
+    <span>Building the pressure field</span>
+  </div>
+
+  <header class="match-header">
+    <div class="masthead">
+      <span>World Cup 2026</span>
+      <span>Semi-final · Dallas</span>
+      <time id="match-clock">68:35</time>
+    </div>
+    <div id="scoreboard" class="scoreboard" aria-label="France nil, Spain nil">
+      <strong class="team-name france-name"><img id="france-logo" alt=""><span>France</span></strong>
+      <span id="match-score" class="score">0&nbsp;&nbsp;–&nbsp;&nbsp;0</span>
+      <strong class="team-name spain-name"><span>Spain</span><img id="spain-logo" alt=""></strong>
+    </div>
+    <span id="match-period" class="period-label">Second half</span>
+    <div id="pressure-share" class="pressure-share" aria-label="Recent attacking pressure">
+      <span class="pressure-share-title">Recent attacking pressure · Last 4.5 min</span>
+      <div class="pressure-share-row">
+        <span id="france-pressure-share">France 50%</span>
+        <div class="pressure-share-track" aria-hidden="true">
+          <span id="france-pressure-fill"></span>
+          <i id="pressure-share-divider"></i>
+          <span id="spain-pressure-fill"></span>
+        </div>
+        <span id="spain-pressure-share">50% Spain</span>
+      </div>
+      <span id="low-activity-label" class="low-activity-label" hidden>Low event activity</span>
+    </div>
+  </header>
+
+  <section class="timeline-shell" aria-label="Match pressure timeline">
+    <div class="timeline-heading">
+      <span>0'</span>
+      <strong>Match pressure timeline</strong>
+      <span>90+'</span>
+    </div>
+    <div class="timeline-plot">
+      <canvas id="timeline-chart" aria-hidden="true"></canvas>
+      <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Match timeline">
+      <div id="timeline-callout" class="timeline-callout" aria-live="polite" hidden>
+        <div id="timeline-callout-media" class="timeline-callout-media"></div>
+        <div><strong id="timeline-callout-title"></strong><span id="timeline-callout-detail"></span></div>
+      </div>
+    </div>
+    <div id="goal-labels" class="goal-labels" aria-hidden="true"></div>
+  </section>
+
+  <div id="live-event" class="live-event" aria-live="polite" hidden>
+    <span id="live-minute">68'</span>
+    <span id="live-description">Second half</span>
+  </div>
+
+  <section id="full-time-summary" class="full-time-summary" aria-label="Full-time match summary" hidden>
+    <div class="scorer-columns">
+      <div class="scorer-column france-scorers"><span>France goals</span><div id="france-scorers"></div></div>
+      <div class="scorer-column spain-scorers"><span>Spain goals</span><div id="spain-scorers"></div></div>
+    </div>
+    <h2>Match summary</h2>
+    <div id="summary-rows" class="summary-rows"></div>
+    <small>WhoScored event data</small>
+  </section>
+
+  <nav class="playback-actions" aria-label="Visualization controls">
+    <button id="reset-camera" class="icon-button" type="button" aria-label="Reset view" title="Reset view"><i data-lucide="rotate-ccw"></i></button>
+    <button id="play-toggle" class="icon-button primary-control" type="button" aria-label="Play animation" title="Play or pause"><i data-lucide="play"></i></button>
+    <button id="show-method" class="icon-button" type="button" aria-label="Show methodology" title="Methodology"><i data-lucide="info"></i></button>
+  </nav>
+
+  <button id="download-image" class="download-button" type="button" title="Download current view as PNG" data-export-status="idle">
+    <i data-lucide="download"></i><span>PNG</span>
+  </button>
+
+  <div id="surface-tooltip" class="surface-tooltip" role="tooltip" hidden>
+    <div id="tooltip-media" class="tooltip-media" hidden></div>
+    <strong id="tooltip-title"></strong>
+    <span id="tooltip-detail"></span>
+  </div>
+
+  <aside id="method-panel" class="method-panel" aria-label="Methodology" hidden>
+    <div class="method-heading">
+      <div>
+        <span class="eyebrow">Method</span>
+        <strong>Event pressure frontier</strong>
+      </div>
+      <button id="close-method" class="icon-button panel-close" type="button" aria-label="Close methodology" title="Close"><i data-lucide="x"></i></button>
+    </div>
+    <p id="method-description"></p>
+    <dl class="match-summary">
+      <div><dt>France</dt><dd id="france-summary"></dd></div>
+      <div><dt>Spain</dt><dd id="spain-summary"></dd></div>
+    </dl>
+    <small>Height shows combined recent event pressure. Colour shows the stronger team signal by pitch channel. It is not tracking-based pitch control.</small>
+  </aside>
+
+  <div id="webgl-error" class="webgl-error" role="alert" hidden>Unable to start the 3D renderer in this browser.</div>
+</main>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./node_modules/three/build/three.module.js",
+    "three/addons/": "./node_modules/three/examples/jsm/",
+    "lucide": "./node_modules/lucide/dist/esm/lucide.js"
+  }
+}
+</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
