@@ -47,6 +47,25 @@ const timelineCallout = document.getElementById("timeline-callout");
 const timelineCalloutMedia = document.getElementById("timeline-callout-media");
 const timelineCalloutTitle = document.getElementById("timeline-callout-title");
 const timelineCalloutDetail = document.getElementById("timeline-callout-detail");
+const showSequencesButton = document.getElementById("show-sequences");
+const closeSequencesButton = document.getElementById("close-sequences");
+const sequencePanel = document.getElementById("sequence-panel");
+const sequenceIntro = document.getElementById("sequence-intro");
+const sequenceSelect = document.getElementById("sequence-select");
+const sequenceKicker = document.getElementById("sequence-kicker");
+const sequenceTitle = document.getElementById("sequence-title");
+const sequenceTeam = document.getElementById("sequence-team");
+const sequenceDuration = document.getElementById("sequence-duration");
+const sequencePasses = document.getElementById("sequence-passes");
+const sequencePlayers = document.getElementById("sequence-players");
+const sequenceProgression = document.getElementById("sequence-progression");
+const sequenceType = document.getElementById("sequence-type");
+const sequenceOutcome = document.getElementById("sequence-outcome");
+const sequenceStartZone = document.getElementById("sequence-start-zone");
+const sequenceEndZone = document.getElementById("sequence-end-zone");
+const previousSequenceButton = document.getElementById("previous-sequence");
+const nextSequenceButton = document.getElementById("next-sequence");
+const playSequenceButton = document.getElementById("play-sequence");
 
 const COLORS = {
   France: new THREE.Color("#245dcc"),
@@ -96,10 +115,18 @@ let calloutState;
 let fullTimeMode = false;
 let timelineHitZones = [];
 let timelineCalloutState;
+let sequenceData;
+let sequenceMode = false;
+let selectedSequenceIndex = 0;
+let sequenceGroup;
+let sequencePlaybackStart = 0;
+let sequencePlaying = false;
+let sequenceObjects = [];
 const textureLoader = new THREE.TextureLoader();
 const textureCache = new Map();
 const CALLOUT_DURATION_MS = 2400;
 const TIMELINE_CALLOUT_DURATION_MS = 2600;
+const SEQUENCE_ACTION_INTERVAL_MS = 360;
 
 
 function lerp(a, b, amount) {
@@ -604,7 +631,7 @@ function pressureFrontier(y) {
 function updateSurface(force = false) {
   if (!force && Math.abs(currentMinute - lastSurfaceMinute) < 0.055) return;
   lastSurfaceMinute = currentMinute;
-  activePressureEvents = recentEvents(currentMinute);
+  activePressureEvents = sequenceMode ? [] : recentEvents(currentMinute);
   franceField.fill(0);
   spainField.fill(0);
   const sigmaX = data.method.spatialSigmaX;
@@ -630,14 +657,16 @@ function updateSurface(force = false) {
   for (let index = 0; index < surfaceGrid.length; index += 1) {
     const grid = surfaceGrid[index];
     const total = franceField[index] + spainField[index];
-    const height = 0.16 + Math.min(WORLD.maxHeight, 7.2 * Math.sqrt(total / reference));
+    const height = sequenceMode ? 0.16 : 0.16 + Math.min(WORLD.maxHeight, 7.2 * Math.sqrt(total / reference));
     positions.setY(index, height);
 
     const frontier = pressureFrontier(grid.y);
     const distance = grid.x - frontier;
     const teamColor = distance < 0 ? COLORS.France : COLORS.Spain;
     const frontierBlend = Math.min(1, Math.abs(distance) / 4.2);
-    const color = COLORS.ivory.clone().lerp(teamColor, frontierBlend);
+    const color = sequenceMode
+      ? new THREE.Color("#111820")
+      : COLORS.ivory.clone().lerp(teamColor, frontierBlend);
     const pressureLight = Math.min(0.22, height / WORLD.maxHeight * 0.16);
     color.lerp(COLORS.ivory, pressureLight);
     colorAttribute.setXYZ(index, color.r, color.g, color.b);
@@ -655,6 +684,7 @@ function updateSurface(force = false) {
     frontierPositions.setXYZ(row, world.x, surfaceHeightAt(x, y) + 0.12, world.z);
   }
   frontierPositions.needsUpdate = true;
+  frontierLine.visible = !sequenceMode;
 }
 
 
@@ -702,6 +732,195 @@ function makeTextSprite(text, color = "#e2ad37", fontSize = 42) {
 }
 
 
+function selectedSequence() {
+  return sequenceData.sequences[selectedSequenceIndex];
+}
+
+
+function sequencePathPoints(action, samples = 18) {
+  return Array.from({ length: samples }, (_, index) => {
+    const amount = index / (samples - 1);
+    const x = lerp(action.x, action.endX, amount);
+    const y = lerp(action.y, action.endY, amount);
+    const world = pitchToWorld(x, y);
+    return new THREE.Vector3(world.x, 0.55, world.z);
+  });
+}
+
+
+function disposeSequenceGroup() {
+  if (!sequenceGroup) return;
+  scene.remove(sequenceGroup);
+  sequenceGroup.traverse((object) => {
+    if (object.geometry) object.geometry.dispose();
+    if (object.material && object.type !== "Sprite") object.material.dispose();
+  });
+  sequenceGroup = null;
+  sequenceObjects = [];
+}
+
+
+function sequenceNode(action, isFinal) {
+  const radius = isFinal ? 0.47 : 0.31;
+  const node = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, 32),
+    new THREE.MeshBasicMaterial({
+      color: isFinal ? COLORS.gold : COLORS.ivory,
+      transparent: true,
+      opacity: isFinal ? 1 : 0.92,
+      depthTest: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  node.rotation.x = -Math.PI / 2;
+  const world = pitchToWorld(action.endX, action.endY);
+  node.position.set(world.x, 0.57, world.z);
+  node.renderOrder = 25;
+  return node;
+}
+
+
+function buildSequenceScene(sequence) {
+  disposeSequenceGroup();
+  sequenceGroup = new THREE.Group();
+  const visibleActions = sequence.actions.filter((action) => (
+    action.kind === "carry"
+    || (action.kind === "pass" && action.successful)
+    || action.kind === "goal"
+    || action.kind === "shot"
+    || action.kind === "ballrecovery"
+    || action.kind === "interception"
+  ));
+  const portraitIndexes = new Set([0, Math.floor(visibleActions.length / 2), visibleActions.length - 1]);
+
+  visibleActions.forEach((action, index) => {
+    const actionGroup = new THREE.Group();
+    const isFinal = index === visibleActions.length - 1;
+    const hasPath = action.kind === "pass" || action.kind === "carry";
+    if (hasPath) {
+      const pathMaterial = action.kind === "carry"
+        ? new THREE.LineDashedMaterial({ color: COLORS.ivory, dashSize: 0.42, gapSize: 0.3, transparent: true, opacity: 0.9, depthTest: false })
+        : new THREE.LineBasicMaterial({ color: COLORS.ivory, transparent: true, opacity: 0.88, depthTest: false });
+      const points = sequencePathPoints(action);
+      const path = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), pathMaterial);
+      if (action.kind === "carry") path.computeLineDistances();
+      path.renderOrder = 23;
+      actionGroup.add(path);
+    }
+    actionGroup.add(sequenceNode(action, isFinal));
+
+    const number = makeTextSprite(String(index + 1), isFinal ? "#05070a" : "#05070a", 24);
+    const endWorld = pitchToWorld(action.endX, action.endY);
+    number.position.set(endWorld.x, 0.59, endWorld.z);
+    number.scale.multiplyScalar(0.44);
+    number.renderOrder = 27;
+    actionGroup.add(number);
+
+    if (portraitIndexes.has(index) && action.playerAsset) {
+      const { portrait, ring } = createPortraitSprite(action.playerAsset, sequence.team, 2.5);
+      portrait.position.set(endWorld.x, 3.15, endWorld.z);
+      ring.position.set(endWorld.x, 3.15, endWorld.z - 0.01);
+      const stem = makeLine([
+        new THREE.Vector3(endWorld.x, 0.72, endWorld.z),
+        new THREE.Vector3(endWorld.x, 1.85, endWorld.z),
+      ], COLORS.ivory, 0.5);
+      stem.material.depthTest = false;
+      stem.renderOrder = 22;
+      const name = makeTextSprite(action.player.split(" ").slice(-1)[0].toUpperCase(), "#f2eee4", 23);
+      name.position.set(endWorld.x, 1.25, endWorld.z);
+      name.scale.multiplyScalar(0.58);
+      actionGroup.add(stem, ring, portrait, name);
+      actionGroup.userData.billboards = [ring];
+    }
+    actionGroup.visible = false;
+    actionGroup.userData.action = action;
+    sequenceGroup.add(actionGroup);
+    sequenceObjects.push(actionGroup);
+  });
+  scene.add(sequenceGroup);
+}
+
+
+function updateSequencePanel() {
+  const sequence = selectedSequence();
+  currentMinute = sequence.endElapsedMinute;
+  sequenceKicker.textContent = `Possession sequence · ${sequence.displayMinute}`;
+  sequenceTitle.textContent = sequence.title;
+  sequenceTeam.textContent = sequence.team;
+  sequenceTeam.style.color = sequence.team === "France" ? "#4e80ee" : "#e43d42";
+  sequenceDuration.textContent = `${sequence.durationSeconds.toFixed(0)} sec`;
+  sequencePasses.textContent = sequence.passCount;
+  sequencePlayers.textContent = sequence.playerCount;
+  sequenceProgression.textContent = `${sequence.netProgressionMetres.toFixed(0)} m`;
+  sequenceType.textContent = sequence.attackType;
+  sequenceOutcome.textContent = sequence.outcome;
+  sequenceStartZone.textContent = sequence.startZone;
+  sequenceEndZone.textContent = sequence.endZone;
+  sequenceSelect.value = sequence.id;
+  sequencePlaying = false;
+  playSequenceButton.innerHTML = '<i data-lucide="play"></i>';
+  buildSequenceScene(sequence);
+  updateSurface(true);
+  updateInterface();
+  createIcons({ icons });
+}
+
+
+function startSequencePlayback() {
+  sequenceObjects.forEach((object) => { object.visible = false; });
+  sequencePlaybackStart = performance.now();
+  sequencePlaying = true;
+  playSequenceButton.innerHTML = '<i data-lucide="pause"></i>';
+  createIcons({ icons });
+}
+
+
+function updateSequencePlayback(now) {
+  if (!sequenceMode) return;
+  for (const object of sequenceObjects) {
+    for (const billboard of object.userData.billboards || []) billboard.quaternion.copy(camera.quaternion);
+  }
+  if (!sequencePlaying) return;
+  const revealed = Math.floor((now - sequencePlaybackStart) / SEQUENCE_ACTION_INTERVAL_MS) + 1;
+  sequenceObjects.forEach((object, index) => { object.visible = index < revealed; });
+  if (revealed >= sequenceObjects.length) {
+    sequencePlaying = false;
+    playSequenceButton.innerHTML = '<i data-lucide="rotate-ccw"></i>';
+    createIcons({ icons });
+  }
+}
+
+
+function enterSequenceMode() {
+  sequenceMode = true;
+  isPlaying = false;
+  clearCallout();
+  clearTimelineCallout();
+  root.classList.add("sequence-mode");
+  sequencePanel.hidden = false;
+  sequenceIntro.hidden = false;
+  surfaceMesh.material.opacity = 0.62;
+  contourMesh.material.opacity = 0.025;
+  updateSequencePanel();
+  resetCamera();
+}
+
+
+function leaveSequenceMode() {
+  sequenceMode = false;
+  sequencePlaying = false;
+  disposeSequenceGroup();
+  root.classList.remove("sequence-mode");
+  sequencePanel.hidden = true;
+  sequenceIntro.hidden = true;
+  surfaceMesh.material.opacity = 0.74;
+  contourMesh.material.opacity = 0.055;
+  updateSurface(true);
+  updateInterface();
+  resetCamera();
+}
+
+
 function createGoals() {
   for (const goal of data.goals) {
     const group = new THREE.Group();
@@ -741,7 +960,7 @@ function createGoals() {
 function updateGoalObjects() {
   for (const object of goalObjects) {
     const goal = object.userData.goal;
-    object.visible = currentMinute >= goal.elapsedMinute;
+    object.visible = !sequenceMode && currentMinute >= goal.elapsedMinute;
     object.position.y = surfaceHeightAt(goal.x, goal.y) + 0.04;
     object.userData.ring.scale.setScalar(1 + 0.10 * Math.sin(performance.now() / 360));
   }
@@ -904,6 +1123,17 @@ function drawTimeline() {
   context.lineTo(width, baseline);
   context.stroke();
 
+  if (sequenceMode) {
+    const sequence = selectedSequence();
+    const start = timelineX(sequence.startElapsedMinute, width);
+    const end = timelineX(sequence.endElapsedMinute, width);
+    context.fillStyle = "rgba(226, 173, 55, 0.16)";
+    context.fillRect(start, 0, Math.max(3 * ratio, end - start), height);
+    context.strokeStyle = "rgba(226, 173, 55, 0.9)";
+    context.lineWidth = 1.2 * ratio;
+    context.strokeRect(start, 1 * ratio, Math.max(3 * ratio, end - start), height - 2 * ratio);
+  }
+
   const drawTeam = (team, direction, fill, stroke) => {
     const values = data.timeline.teams[team];
     const revealedIndex = Math.min(
@@ -960,6 +1190,17 @@ function drawTimeline() {
   context.moveTo(playheadX, 0);
   context.lineTo(playheadX, height);
   context.stroke();
+
+  if (sequenceMode) {
+    const sequence = selectedSequence();
+    const label = `${sequence.displayMinute} · ${sequence.durationSeconds.toFixed(0)} SEC`;
+    const anchor = Math.max(56 * ratio, Math.min(width - 56 * ratio, timelineX(sequence.endElapsedMinute, width)));
+    context.fillStyle = "#e2ad37";
+    context.font = `${9 * ratio}px ui-monospace, monospace`;
+    context.textAlign = "center";
+    context.fillText(label, anchor, 11 * ratio);
+    context.textAlign = "left";
+  }
 }
 
 
@@ -1020,14 +1261,14 @@ function setPlayIcon() {
 
 function updateInterface() {
   const formatted = formatClock(currentMinute);
-  setFullTimeMode(currentMinute >= data.match.maxElapsedMinute - 0.01);
+  setFullTimeMode(!sequenceMode && currentMinute >= data.match.maxElapsedMinute - 0.01);
   clockLabel.textContent = fullTimeMode ? "FULL TIME" : formatted.clock;
   periodLabel.textContent = fullTimeMode ? "Semi-final · Final score" : formatted.period;
   timeline.value = Math.round(currentMinute / data.match.maxElapsedMinute * 1000);
   updateScore();
   updateSurface();
   updateGoalObjects();
-  updatePressureShare();
+  if (!sequenceMode) updatePressureShare();
   drawTimeline();
 
   const event = latestImportantEvent();
@@ -1058,6 +1299,7 @@ function animate(now) {
   updateInterface();
   updateCallout(now);
   updateTimelineCallout(now);
+  updateSequencePlayback(now);
   controls.update();
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
@@ -1250,6 +1492,29 @@ function installEvents() {
   downloadButton.addEventListener("click", downloadPng);
   showMethodButton.addEventListener("click", () => { methodPanel.hidden = false; });
   closeMethodButton.addEventListener("click", () => { methodPanel.hidden = true; });
+  showSequencesButton.addEventListener("click", enterSequenceMode);
+  closeSequencesButton.addEventListener("click", leaveSequenceMode);
+  sequenceSelect.addEventListener("change", () => {
+    selectedSequenceIndex = sequenceData.sequences.findIndex((sequence) => sequence.id === sequenceSelect.value);
+    updateSequencePanel();
+  });
+  previousSequenceButton.addEventListener("click", () => {
+    selectedSequenceIndex = (selectedSequenceIndex - 1 + sequenceData.sequences.length) % sequenceData.sequences.length;
+    updateSequencePanel();
+  });
+  nextSequenceButton.addEventListener("click", () => {
+    selectedSequenceIndex = (selectedSequenceIndex + 1) % sequenceData.sequences.length;
+    updateSequencePanel();
+  });
+  playSequenceButton.addEventListener("click", () => {
+    if (sequencePlaying) {
+      sequencePlaying = false;
+      playSequenceButton.innerHTML = '<i data-lucide="play"></i>';
+      createIcons({ icons });
+    } else {
+      startSequencePlayback();
+    }
+  });
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerleave", () => { tooltip.hidden = true; });
   window.addEventListener("resize", () => {
@@ -1268,6 +1533,17 @@ async function start() {
     data = await fetch("./data/match-pressure.json").then((response) => {
       if (!response.ok) throw new Error(`Data request failed: ${response.status}`);
       return response.json();
+    });
+    sequenceData = await fetch("./data/possession-sequences.json").then((response) => {
+      if (!response.ok) throw new Error(`Sequence data request failed: ${response.status}`);
+      return response.json();
+    });
+    sequenceData.sequences.forEach((sequence, index) => {
+      const option = document.createElement("option");
+      option.value = sequence.id;
+      option.textContent = `${sequence.displayMinute} ${sequence.team} · ${sequence.title}`;
+      sequenceSelect.appendChild(option);
+      if (sequence.terminalPlayer === "Pedro Porro" && sequence.isGoal) selectedSequenceIndex = index;
     });
     franceLogo.src = data.match.teamLogos.France;
     spainLogo.src = data.match.teamLogos.Spain;

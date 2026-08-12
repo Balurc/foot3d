@@ -65,6 +65,39 @@
     <span id="live-description">Second half</span>
   </div>
 
+  <section id="sequence-intro" class="sequence-intro" hidden>
+    <span id="sequence-kicker">Possession sequence · 57'</span>
+    <h1 id="sequence-title">Goal · Pedro Porro</h1>
+    <p>Attacking direction <i data-lucide="arrow-right"></i></p>
+  </section>
+
+  <aside id="sequence-panel" class="sequence-panel" aria-label="Possession sequence explorer" hidden>
+    <div class="sequence-panel-heading">
+      <div><span>Possession Sequence Explorer</span><strong id="sequence-team">Spain</strong></div>
+      <button id="close-sequences" class="icon-button panel-close" type="button" aria-label="Return to pressure view" title="Return to pressure view"><i data-lucide="x"></i></button>
+    </div>
+    <label for="sequence-select">Select shot-ending attack</label>
+    <select id="sequence-select"></select>
+    <dl class="sequence-metrics">
+      <div><dt>Duration</dt><dd id="sequence-duration">54 sec</dd></div>
+      <div><dt>Passes</dt><dd id="sequence-passes">18</dd></div>
+      <div><dt>Players</dt><dd id="sequence-players">8</dd></div>
+      <div><dt>Net progression</dt><dd id="sequence-progression">60 m</dd></div>
+      <div><dt>Attack type</dt><dd id="sequence-type">Established build-up</dd></div>
+      <div><dt>Outcome</dt><dd id="sequence-outcome">Goal</dd></div>
+    </dl>
+    <div class="sequence-zones"><span id="sequence-start-zone"></span><i data-lucide="arrow-right"></i><span id="sequence-end-zone"></span></div>
+    <div class="sequence-key" aria-label="Sequence path legend">
+      <span><i class="pass-key"></i>Pass</span><span><i class="carry-key"></i>Inferred carry</span><span><i class="finish-key"></i>Final action</span>
+    </div>
+    <small>WhoScored events · Carries are conservative inferences</small>
+    <nav class="sequence-controls" aria-label="Sequence playback controls">
+      <button id="previous-sequence" class="icon-button" type="button" aria-label="Previous sequence" title="Previous sequence"><i data-lucide="chevron-left"></i></button>
+      <button id="play-sequence" class="icon-button primary-control" type="button" aria-label="Play sequence" title="Play sequence"><i data-lucide="play"></i></button>
+      <button id="next-sequence" class="icon-button" type="button" aria-label="Next sequence" title="Next sequence"><i data-lucide="chevron-right"></i></button>
+    </nav>
+  </aside>
+
   <section id="full-time-summary" class="full-time-summary" aria-label="Full-time match summary" hidden>
     <div class="scorer-columns">
       <div class="scorer-column france-scorers"><span>France goals</span><div id="france-scorers"></div></div>
@@ -79,6 +112,7 @@
     <button id="reset-camera" class="icon-button" type="button" aria-label="Reset view" title="Reset view"><i data-lucide="rotate-ccw"></i></button>
     <button id="play-toggle" class="icon-button primary-control" type="button" aria-label="Play animation" title="Play or pause"><i data-lucide="play"></i></button>
     <button id="show-method" class="icon-button" type="button" aria-label="Show methodology" title="Methodology"><i data-lucide="info"></i></button>
+    <button id="show-sequences" class="icon-button" type="button" aria-label="Explore possession sequences" title="Possession sequences"><i data-lucide="route"></i></button>
   </nav>
 
   <button id="download-image" class="download-button" type="button" title="Download current view as PNG" data-export-status="idle">
